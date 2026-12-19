@@ -121,6 +121,8 @@ With the site running, run `npm run check:explore` from `frontend` to check the 
 
 Run `npm run check:travel` against an isolated server to check registration, favorites, trips, profile, map, mobile layout and login. This check creates a test account in the server's travel database. Set `SKYCAST_TRAVEL_DB` to a separate test database before starting that server.
 
+For the full browser walkthrough, start a separate server with isolated `SKYCAST_TRAVEL_DB` and `SKYCAST_PIN_DB` paths. From `frontend`, set `SKYCAST_URL` to that server and `SKYCAST_CHECK_ISOLATED=1`, then run `npm run check:site`. It creates test accounts and a temporary shared pin, and uses simulated browser location and notification permissions. Live weather and US alerts require internet access.
+
 Set `SKYCAST_CHECK_SHARING=1` for the browser check to create and remove a test pin and verify it in a second browser session. Use an isolated test server and database for this check.
 
 ## Data source and limitations
