@@ -1,0 +1,174 @@
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { ArrowRight, CalendarDays, CloudSun, Compass, Heart, LogIn, LogOut, Map, MapPin, Search, UserRound } from "lucide-react";
+import { travelApi, travelScore, type Destination, type Trip, type User } from "../travel";
+import { AuthDialog } from "./AuthDialog";
+import { DestinationCard, DestinationDetails, PhotoCredit, useDestinationWeather } from "./Destinations";
+import { ProfileView, TripEditor, TripsView } from "./TripViews";
+
+const WeatherDashboard = lazy(() => import("../App"));
+const TravelMap = lazy(() => import("./TravelMap").then((module) => ({ default: module.TravelMap })));
+const EMPTY: Destination[] = [];
+const categories = ["All", "Hills", "Nature", "Beach", "Wildlife"];
+const route = () => {
+  const hash = window.location.hash.slice(1) || "home";
+  return ["today", "hourly", "week", "explore"].includes(hash) ? "weather" : hash;
+};
+const go = (path: string) => { window.location.hash = path; window.scrollTo({ top: 0, behavior: "auto" }); };
+
+function Landing({ places, onExplore, onOpen }: { places: Destination[]; onExplore: () => void; onOpen: (id: string) => void }) {
+  const hero = places.find((p) => p.id === "munnar");
+  return <main className="travel-main landing">
+    <section className="travel-hero" style={hero ? { backgroundImage: "linear-gradient(90deg, rgba(7,34,43,.85), rgba(9,41,48,.42) 54%, rgba(9,41,48,.12)), url('" + hero.image + "')" } : undefined}>
+      <div className="travel-hero-content"><span className="travel-kicker light"><Compass size={16} /> TRAVEL WITH THE WEATHER</span>
+        <h1>Discover places.<br /><em>Follow the sky.</em></h1>
+        <p>Explore beautiful destinations, check local forecasts, and plan your next journey in one place.</p>
+        <button className="travel-primary" onClick={onExplore}>Explore tourism <ArrowRight size={18} /></button>
+      </div>
+      {hero && <div className="hero-credit"><span><MapPin size={15} /> {hero.name}, {hero.state}</span><PhotoCredit place={hero} /></div>}
+    </section>
+    <div className="travel-section-head"><div><span className="travel-kicker">DESTINATION INSPIRATION</span><h2>Places to discover</h2></div>
+      <button className="travel-text-button" onClick={onExplore}>Explore all <ArrowRight size={16} /></button></div>
+    <div className="destination-grid">{places.filter((place) => place.id !== hero?.id).slice(0, 3).map((place) => <DestinationCard key={place.id} place={place} onOpen={() => onOpen(place.id)} />)}</div>
+    <section className="travel-intro"><CloudSun size={28} /><div><h2>Travel with a clearer picture</h2><p>See live weather alongside destination guides, save favorites, and keep your trip plans together.</p></div></section>
+  </main>;
+}
+
+function Dashboard({ places, user, favorites, onOpen, onFavorite }: {
+  places: Destination[]; user: User; favorites: string[]; onOpen: (id: string) => void; onFavorite: (id: string) => void;
+}) {
+  const weather = useDestinationWeather(places);
+  const [category, setCategory] = useState("All");
+  const [query, setQuery] = useState("");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [map, setMap] = useState(false);
+  const filtered = useMemo(() => places.filter((p) =>
+    (category === "All" || p.category === category) && (!savedOnly || favorites.includes(p.id)) &&
+    (p.name + " " + p.state).toLowerCase().includes(query.toLowerCase().trim())
+  ).sort((a, b) => travelScore(weather[b.id], user.interests.includes(b.category)) - travelScore(weather[a.id], user.interests.includes(a.category))),
+  [places, category, savedOnly, favorites, query, user.interests, weather]);
+  return <main className="travel-main">
+    <div className="travel-section-head dashboard-head"><div><span className="travel-kicker"><Compass size={16} /> YOUR TRAVEL DASHBOARD</span>
+      <h1>Explore destinations</h1><p>Welcome, {user.name}. Find your next place and check its weather.</p></div>
+      <button className="travel-secondary" onClick={() => go("trips")}><CalendarDays size={17} /> My trips</button>
+    </div>
+    <div className="travel-filters">
+      <label className="travel-search"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search destinations" aria-label="Search destinations" /></label>
+      <div className="filter-chips">{categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
+      <button className="travel-secondary" aria-pressed={savedOnly} onClick={() => setSavedOnly(!savedOnly)}><Heart size={16} fill={savedOnly ? "currentColor" : "none"} /> Saved</button>
+      <button className="travel-secondary" aria-pressed={map} onClick={() => setMap(!map)}><Map size={16} /> {map ? "Show cards" : "Show map"}</button>
+    </div>
+    <p className="travel-result-count">{filtered.length} destinations · Ranked using your interests and current forecast</p>
+    {filtered.length === 0 ? <div className="travel-empty"><h2>No matching destinations</h2><p>Try another search or change your filters.</p></div>
+      : map ? <Suspense fallback={<p>Loading map…</p>}><TravelMap places={filtered} onOpen={onOpen} /></Suspense>
+      : <div className="destination-grid">{filtered.map((place) => <DestinationCard key={place.id} place={place} forecast={weather[place.id]}
+        saved={favorites.includes(place.id)} onOpen={() => onOpen(place.id)} onFavorite={() => onFavorite(place.id)} />)}</div>}
+  </main>;
+}
+
+export function TravelApp() {
+  const [path, setPath] = useState(route);
+  const [places, setPlaces] = useState<Destination[]>(EMPTY);
+  const [user, setUser] = useState<User | null>(null);
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState("");
+  const [auth, setAuth] = useState<"login" | "register" | null>(null);
+  const [pending, setPending] = useState("travel");
+  const [favorites, setFavorites] = useState<string[]>([]);
+  const [trips, setTrips] = useState<Trip[]>([]);
+  const [editor, setEditor] = useState<{ trip?: Trip; selected?: string } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const destination = path.startsWith("destination/") ? places.find((p) => p.id === path.split("/")[1]) : undefined;
+  const detailPlaces = useMemo(() => destination ? [destination] : EMPTY, [destination]);
+  const detailWeather = useDestinationWeather(detailPlaces);
+
+  useEffect(() => {
+    const change = () => { setPath(route()); setError(""); };
+    window.addEventListener("hashchange", change);
+    return () => window.removeEventListener("hashchange", change);
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    Promise.all([
+      travelApi<Destination[]>("/destinations", "GET", undefined, controller.signal),
+      travelApi<User | null>("/auth/me", "GET", undefined, controller.signal),
+    ]).then(([catalog, account]) => {
+      setPlaces(catalog); setUser(account);
+      if (account && route() === "home") go("travel");
+    }).catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load travel services."); })
+      .finally(() => { if (!controller.signal.aborted) setReady(true); });
+    return () => controller.abort();
+  }, [retry]);
+  useEffect(() => {
+    if (!user) { setFavorites([]); setTrips([]); return; }
+    const controller = new AbortController();
+    Promise.all([travelApi<string[]>("/favorites", "GET", undefined, controller.signal), travelApi<Trip[]>("/trips", "GET", undefined, controller.signal)])
+      .then(([saved, plans]) => { setFavorites(saved); setTrips(plans); })
+      .catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load your plans."); });
+    return () => controller.abort();
+  }, [user?.id]);
+
+  function protectedGo(target: string) {
+    if (!user) { setPending(target); setAuth("login"); return; }
+    go(target);
+  }
+  function signedIn(account: User) {
+    setUser(account); setAuth(null); setError(""); go(pending); setPending("travel");
+  }
+  async function logout() {
+    try { await travelApi("/auth/logout", "POST"); setUser(null); setEditor(null); go("home"); }
+    catch (err) { setError(err instanceof Error ? err.message : "Could not sign out."); }
+  }
+  async function favorite(id: string) {
+    try { setFavorites(await travelApi<string[]>("/favorites/" + id, favorites.includes(id) ? "DELETE" : "PUT")); }
+    catch (err) { setError(err instanceof Error ? err.message : "Could not update favorites."); }
+  }
+  async function deleteTrip(trip: Trip) {
+    if (!window.confirm("Delete this trip?")) return;
+    try { await travelApi("/trips/" + trip.id, "DELETE"); setTrips((previous) => previous.filter((item) => item.id !== trip.id)); }
+    catch (err) { setError(err instanceof Error ? err.message : "Could not delete trip."); }
+  }
+  function openWeather(place?: Destination) {
+    if (place) {
+      try { localStorage.setItem("skycast.location", JSON.stringify({ id: null, name: place.name, admin1: place.state,
+        country: "India", country_code: "IN", latitude: place.latitude, longitude: place.longitude })); } catch { /* Storage may be disabled. */ }
+    }
+    go("weather");
+  }
+  const isProtected = path === "travel" || path === "trips" || path === "profile" || path.startsWith("destination/");
+  const showLogin = isProtected && ready && !user;
+  if (path === "weather") return <div className="weather-wrapper">
+    <div className="weather-return"><button onClick={() => go(user ? "travel" : "home")}>← Back to travel</button></div>
+    <Suspense fallback={<p>Loading weather dashboard…</p>}><WeatherDashboard /></Suspense>
+  </div>;
+
+  return <div className="travel-shell">
+    <header className="travel-header">
+      <a className="travel-brand" href={user ? "#travel" : "#home"}><span><CloudSun size={24} /></span><div>SkyCast <small>TRAVEL ATLAS</small></div></a>
+      <nav aria-label="Travel navigation">
+        <button className={path === "home" || path === "travel" ? "active" : ""} onClick={() => user ? go("travel") : go("home")}>Discover</button>
+        {user && <button className={path === "trips" ? "active" : ""} onClick={() => go("trips")}>My trips</button>}
+        <button onClick={() => openWeather()}>Weather</button>
+      </nav>
+      <div className="travel-header-actions">{user ? <>
+        <button className="travel-secondary" onClick={() => go("profile")}><UserRound size={16} /> {user.name}</button>
+        <button className="travel-icon-button" onClick={logout} aria-label="Sign out"><LogOut size={18} /></button>
+      </> : <>
+        <button className="travel-text-button" onClick={() => { setPending("travel"); setAuth("login"); }}><LogIn size={16} /> Login</button>
+        <button className="travel-primary" onClick={() => { setPending("travel"); setAuth("register"); }}>Sign up</button>
+      </>}</div>
+    </header>
+    {error && <div className="travel-alert" role="alert">{error} <button onClick={() => { setError(""); setRetry((n) => n + 1); }}>Retry</button></div>}
+    {!ready ? <main className="travel-main"><p role="status">Loading travel atlas…</p></main>
+      : showLogin ? <main className="travel-main"><div className="travel-empty"><h1>Sign in to explore</h1><button className="travel-primary" onClick={() => { setPending(path); setAuth("login"); }}>Login</button></div></main>
+      : path === "travel" && user ? <Dashboard places={places} user={user} favorites={favorites} onOpen={(id) => go("destination/" + id)} onFavorite={favorite} />
+      : path === "trips" && user ? <TripsView trips={trips} places={places} onNew={() => setEditor({})} onEdit={(trip) => setEditor({ trip })} onDelete={deleteTrip} />
+      : path === "profile" && user ? <ProfileView user={user} onSave={setUser} />
+      : destination && user ? <DestinationDetails place={destination} forecast={detailWeather[destination.id]} saved={favorites.includes(destination.id)}
+          onBack={() => go("travel")} onFavorite={() => favorite(destination.id)} onTrip={() => setEditor({ selected: destination.id })} onWeather={() => openWeather(destination)} />
+      : <Landing places={places} onExplore={() => protectedGo("travel")} onOpen={(id) => protectedGo("destination/" + id)} />}
+    {auth && <AuthDialog key={auth} initial={auth} onClose={() => setAuth(null)} onAuthenticated={signedIn} />}
+    {editor && <TripEditor places={places} initial={editor.trip} selected={editor.selected} onClose={() => setEditor(null)}
+      onSaved={(trip) => { setTrips((previous) => [...previous.filter((item) => item.id !== trip.id), trip]); setEditor(null); go("trips"); }} />}
+    <footer className="travel-footer"><span>SkyCast Travel Atlas</span><span>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Destination photos credited on each card</span></footer>
+  </div>;
+}

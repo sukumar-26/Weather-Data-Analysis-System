@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core");
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     const errors = [];
     page.on("pageerror", (error) => errors.push(error.message));
-    await page.goto(process.env.SKYCAST_URL || "http://127.0.0.1:8000", { waitUntil: "domcontentloaded" });
+    await page.goto((process.env.SKYCAST_URL || "http://127.0.0.1:8000") + "/#weather", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: "Visakhapatnam" }).waitFor({ timeout: 30000 });
     await page.getByRole("button", { name: "Save place", exact: true }).click();
     await page.getByRole("button", { name: /Saved places/ }).click();
@@ -47,7 +47,7 @@ const { chromium } = require("playwright-core");
         await page.locator(".shared-pin-row").filter({ hasText: renamed }).waitFor();
         const visitor = await browser.newPage();
         try {
-          await visitor.goto(process.env.SKYCAST_URL || "http://127.0.0.1:8000", { waitUntil: "domcontentloaded" });
+          await visitor.goto((process.env.SKYCAST_URL || "http://127.0.0.1:8000") + "/#weather", { waitUntil: "domcontentloaded" });
           await visitor.locator(".shared-pin-row").filter({ hasText: name }).waitFor({ timeout: 30000 });
         } finally { await visitor.close(); }
       } finally {

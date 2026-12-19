@@ -1,6 +1,20 @@
-# SkyCast Weather
+# SkyCast Travel Atlas & Weather
 
-SkyCast is a responsive weather website with a React and TypeScript interface and a FastAPI service. Search for a city to see current conditions, the next 24 hours, a seven-day forecast, and useful details such as humidity, visibility, pressure, UV index, sunrise, and sunset.
+SkyCast is a responsive travel and weather website with a React and TypeScript interface and a FastAPI service. The public landing page introduces the travel atlas. Sign in or create an account to explore destinations, save favorites and plan trips. The weather dashboard is also available without an account through **Weather**.
+
+## Travel atlas
+
+- Browse five curated Indian destinations with locally stored, credited Wikimedia Commons photos and tourism sources.
+- Filter by category, search by name or state, and explore the interactive map.
+- View live conditions and seven-day forecasts for each destination. The dashboard ranks places using current forecast thresholds and profile interests.
+- Save favorites, create and edit dated multi-destination trips, and update travel interests in a private account.
+- Open the full weather dashboard at a destination's coordinates.
+
+Accounts and trips are stored in `var/travel.sqlite3`. Set `SKYCAST_TRAVEL_DB` to change the path. Passwords are salted and hashed with PBKDF2, and sessions use HTTP-only cookies and server-side expiry. For HTTPS hosting set `SKYCAST_SECURE_COOKIES=1` and `SKYCAST_PUBLIC_ORIGIN` to the exact public origin, for example `https://your-domain.example`. Mount a persistent writable volume at `/app/var` in Docker. Use HTTPS for any public deployment.
+
+The catalog is curated and currently covers five places in India. Season suggestions are general guidance. Check local access, weather and official warnings before travel. Accounts do not yet include email verification or password recovery. SQLite and in-memory rate limits suit a single instance. A multi-instance deployment needs shared storage and coordinated rate limiting.
+
+Photo credits and licenses appear on each card and in the destination guide. The originals and licensing details are listed in `backend/data/photo-credits.json`. Run `python scripts/update_tourism_photos.py` to refresh the credited images from Wikimedia Commons.
 
 ## Features
 
@@ -104,6 +118,8 @@ To check the built website and live weather service together, run `python -m bac
 Run `python -m backend.tests.explore_check` to check the live map, history and US alert services.
 
 With the site running, run `npm run check:explore` from `frontend` to check the Explore controls in Microsoft Edge. Set `SKYCAST_BROWSER_PATH` to use another installed Chromium browser or `SKYCAST_URL` to check a different server address.
+
+Run `npm run check:travel` against an isolated server to check registration, favorites, trips, profile, map, mobile layout and login. This check creates a test account in the server's travel database. Set `SKYCAST_TRAVEL_DB` to a separate test database before starting that server.
 
 Set `SKYCAST_CHECK_SHARING=1` for the browser check to create and remove a test pin and verify it in a second browser session. Use an isolated test server and database for this check.
 

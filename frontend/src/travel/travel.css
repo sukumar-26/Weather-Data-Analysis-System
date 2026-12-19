@@ -1,0 +1,140 @@
+:root {
+  font-family: "DM Sans Variable", "DM Sans", sans-serif;
+  color: #183339;
+  background: #f5f7f4;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; }
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #58a99b; outline-offset: 3px; }
+a { color: inherit; }
+.travel-shell { min-height: 100vh; background: #f5f7f4; color: #183339; }
+.travel-header {
+  min-height: 82px; max-width: 1480px; margin: auto; padding: 14px clamp(18px, 4vw, 64px);
+  display: flex; align-items: center; gap: clamp(16px, 4vw, 64px); border-bottom: 1px solid #dce7df;
+}
+.travel-brand { display: inline-flex; gap: 10px; align-items: center; text-decoration: none; color: #183b3b; flex: none; font: 800 24px/1 "Manrope Variable", sans-serif; letter-spacing: -.065em; }
+.travel-brand > span { width: 43px; height: 43px; display: grid; place-items: center; color: #fff; background: #176c68; border-radius: 14px; }
+.travel-brand small { display: block; font: 800 8px/1.5 "DM Sans Variable", sans-serif; letter-spacing: .19em; color: #45756b; margin-top: 3px; }
+.travel-header nav, .travel-header-actions, .travel-section-head, .travel-filters, .filter-chips, .detail-actions, .form-row { display: flex; align-items: center; gap: 12px; }
+.travel-header nav { gap: 6px; }
+.travel-header nav button, .travel-text-button { border: 0; background: transparent; color: #42615d; font-weight: 700; padding: 9px 11px; display: inline-flex; align-items: center; gap: 7px; }
+.travel-header nav button.active { color: #12645d; background: #e0eee7; border-radius: 11px; }
+.travel-header-actions { margin-left: auto; }
+.travel-primary, .travel-secondary, .travel-icon-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 12px; font-weight: 750; text-decoration: none;
+  padding: 11px 17px; border: 1px solid transparent; transition: background .16s, transform .16s;
+}
+.travel-primary { background: #146b65; color: #fff; border-color: #146b65; }
+.travel-primary:hover { background: #10534e; }
+.travel-secondary, .travel-icon-button { background: #fff; color: #28554e; border-color: #cfded4; }
+.travel-secondary:hover, .travel-icon-button:hover { background: #e5f0e8; }
+.travel-main { width: min(1380px, calc(100% - clamp(32px, 8vw, 128px))); margin: 0 auto; padding: 30px 0 46px; }
+.travel-hero {
+  position: relative; display: flex; align-items: center; min-height: clamp(360px, 40vw, 530px);
+  border-radius: 26px; overflow: hidden; background: #285d55 center center / cover no-repeat;
+  color: white; box-shadow: 0 12px 32px #173e3620;
+}
+.travel-hero-content { max-width: 780px; padding: clamp(24px, 5vw, 68px); }
+.travel-kicker { display: inline-flex; align-items: center; gap: 7px; color: #287267; font-size: 11px; font-weight: 800; letter-spacing: .16em; line-height: 1.5; }
+.travel-kicker.light { color: #e2f4e7; }
+.travel-hero h1, .detail-cover h1 { font: 800 clamp(42px, 5.5vw, 86px)/.99 "Manrope Variable", sans-serif; letter-spacing: -.075em; margin: 17px 0; }
+.travel-hero h1 em { font-style: normal; color: #f8cd83; }
+.travel-hero p { font-size: clamp(15px, 1.35vw, 20px); line-height: 1.55; color: #f1f8f3; max-width: 450px; margin: 0 0 24px; }
+.travel-hero .travel-primary { background: #f8cd83; border-color: #f8cd83; color: #263b31; padding: 13px 20px; }
+.travel-hero .travel-primary:hover { background: #ffdc9e; }
+.hero-credit { position: absolute; right: 18px; bottom: 16px; display: grid; justify-items: end; gap: 3px; color: #fff; text-shadow: 0 1px 4px #142d28; }
+.hero-credit > span:not(.photo-credit) { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 700; }
+.hero-credit .photo-credit { color: #fff; }
+.travel-section-head { justify-content: space-between; margin: 33px 0 17px; flex-wrap: wrap; }
+.travel-section-head h1, .travel-section-head h2, .travel-intro h2, .detail-panel h2, .travel-empty h2, .travel-dialog h2 {
+  font-family: "Manrope Variable", sans-serif; letter-spacing: -.055em; color: #183b3b; margin: 3px 0; line-height: 1.15;
+}
+.travel-section-head h1 { font-size: clamp(32px, 4vw, 54px); }
+.travel-section-head h2 { font-size: clamp(25px, 3vw, 37px); }
+.travel-section-head p, .travel-intro p, .detail-panel p, .travel-empty p, .travel-dialog > p { color: #526b64; line-height: 1.6; margin: 6px 0; }
+.destination-grid, .trip-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.destination-card, .detail-panel, .travel-empty { background: #fff; border: 1px solid #dce7df; border-radius: 19px; overflow: hidden; box-shadow: 0 4px 16px #173e360a; }
+.destination-image { position: relative; height: clamp(150px, 16vw, 245px); overflow: hidden; background: #dce9df; }
+.image-open { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: transparent; }
+.image-open img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.image-open:hover img { transform: scale(1.04); }
+.category-chip, .heart-button { position: absolute; top: 12px; background: #fff; border: 0; color: #245b50; box-shadow: 0 2px 9px #173e3625; }
+.category-chip { left: 12px; border-radius: 20px; padding: 5px 11px; font-size: 12px; font-weight: 800; pointer-events: none; }
+.heart-button { right: 12px; border-radius: 50%; width: 36px; height: 36px; display: grid; place-items: center; }
+.heart-button[aria-pressed="true"] { color: #b94e40; }
+.destination-copy { padding: 15px 17px 17px; display: grid; gap: 5px; }
+.destination-region, .card-weather { color: #526b64; font-size: 13px; display: flex; align-items: center; gap: 4px; margin: 0; }
+.destination-title { border: 0; background: none; padding: 0; text-align: left; color: #183b3b; font: 800 clamp(18px, 1.65vw, 25px)/1.25 "Manrope Variable", sans-serif; letter-spacing: -.045em; display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.photo-credit { font-size: 10px; color: #587168; text-decoration: underline; line-height: 1.4; overflow-wrap: anywhere; }
+.photo-credit a { color: inherit; text-decoration: underline; }
+.travel-intro { display: flex; gap: 16px; align-items: center; padding: 23px; border-radius: 18px; background: #e1efe5; margin-top: 25px; color: #176c68; }
+.travel-intro h2 { font-size: 22px; }
+.travel-filters { flex-wrap: wrap; margin: 16px 0; }
+.travel-search { display: flex; align-items: center; gap: 8px; background: white; border: 1px solid #cfded4; border-radius: 12px; padding: 10px 12px; color: #477067; }
+.travel-search input { border: 0; outline: 0; background: transparent; width: 170px; color: #183339; }
+.filter-chips { flex-wrap: wrap; gap: 5px; }
+.filter-chips button { border: 1px solid #d0ded3; border-radius: 20px; background: white; color: #42615d; padding: 7px 12px; font-size: 13px; font-weight: 700; }
+.filter-chips button[aria-pressed="true"] { background: #176c68; color: white; border-color: #176c68; }
+.travel-result-count { font-size: 13px; color: #526b64; margin: 13px 0; }
+.travel-map { height: 480px; border-radius: 18px; overflow: hidden; z-index: 1; }
+.travel-map-marker span { display: block; width: 20px; height: 20px; border: 3px solid white; border-radius: 50%; background: #176c68; box-shadow: 0 2px 6px #18333966; }
+.detail-cover { min-height: clamp(230px, 31vw, 420px); border-radius: 22px; background-size: cover; background-position: center; display: flex; align-items: end; color: white; padding: 25px; margin: 12px 0 5px; }
+.detail-cover h1 { font-size: clamp(36px, 5vw, 68px); margin: 5px 0; }
+.detail-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 18px 0; }
+.detail-panel { padding: clamp(17px, 2vw, 28px); }
+.detail-panel h2 { font-size: 24px; margin: 5px 0 10px; }
+.detail-panel h3 { margin-bottom: 5px; }
+.detail-panel ul { color: #526b64; padding-left: 20px; line-height: 1.7; }
+.travel-link { display: inline-flex; align-items: center; gap: 5px; color: #146b65; font-weight: 700; }
+.detail-temperature { font: 800 38px/1 "Manrope Variable", sans-serif; color: #176c68 !important; }
+.detail-days { display: flex; flex-wrap: wrap; gap: 7px; margin: 12px 0; }
+.detail-days div { display: grid; gap: 4px; border-radius: 9px; background: #eaf2eb; padding: 7px 9px; font-size: 12px; color: #36584d; }
+.detail-actions { flex-wrap: wrap; margin: 12px 0; }
+.travel-empty { padding: 28px; }
+.trip-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-panel { max-width: 580px; }
+.travel-overlay { position: fixed; z-index: 50; inset: 0; background: #102b32aa; display: grid; place-items: center; padding: 16px; overflow: auto; }
+.travel-dialog { position: relative; background: #fff; width: min(100%, 470px); max-height: calc(100vh - 32px); overflow: auto; border-radius: 20px; padding: 26px; box-shadow: 0 16px 60px #102b3240; }
+.travel-icon-close { position: absolute; top: 14px; right: 14px; background: #eff5ef; border: 0; border-radius: 9px; width: 32px; height: 32px; display: grid; place-items: center; color: #36584d; }
+.travel-dialog h2 { margin: 8px 0; font-size: 29px; }
+.travel-form { display: grid; gap: 13px; margin-top: 16px; }
+.travel-form > label, .form-row label { display: grid; gap: 5px; color: #35544c; font-size: 13px; font-weight: 700; }
+.travel-form input:not([type="checkbox"]), .travel-form textarea { width: 100%; border: 1px solid #ccdcd0; border-radius: 9px; padding: 10px 11px; background: #fff; color: #183339; }
+.travel-form textarea { min-height: 75px; resize: vertical; }
+.travel-form fieldset { border: 1px solid #dce7df; border-radius: 10px; padding: 10px; margin: 0; }
+.travel-form legend { font-size: 13px; font-weight: 700; color: #35544c; }
+.form-row label { flex: 1; min-width: 0; }
+.check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; font-size: 13px; color: #35544c; }
+.check-grid label { display: flex; align-items: center; gap: 5px; }
+.check-grid input { accent-color: #176c68; }
+.auth-switch button, .travel-alert button { border: 0; background: none; color: #146b65; font-weight: 800; text-decoration: underline; }
+.travel-error, .travel-alert { color: #872f27 !important; background: #fff0e9; border-radius: 9px; padding: 9px; }
+.travel-alert { max-width: 900px; margin: 12px auto; }
+.travel-footer { border-top: 1px solid #dce7df; color: #526b64; padding: 20px clamp(18px, 4vw, 64px); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+.weather-return { padding: 9px clamp(18px, 4vw, 64px); background: #dcece1; }
+.weather-return button { background: none; border: 0; color: #18594e; font-weight: 750; }
+@media (max-width: 800px) {
+  .travel-header { gap: 10px; flex-wrap: wrap; }
+  .travel-header nav { order: 3; width: 100%; }
+  .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .travel-main { padding-top: 17px; }
+  .travel-header { padding: 10px 16px; }
+  .travel-header-actions { gap: 5px; }
+  .travel-header-actions button { padding: 8px 10px; font-size: 13px; }
+  .travel-hero { min-height: 360px; align-items: flex-start; border-radius: 19px; }
+  .travel-hero-content { padding: 25px 20px 65px; }
+  .travel-hero h1 { font-size: 42px; }
+  .destination-grid, .detail-layout, .trip-grid { grid-template-columns: 1fr; }
+  .destination-image { height: 195px; }
+  .travel-map { height: 340px; }
+  .travel-dialog { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .travel-shell *, .travel-shell *::before, .travel-shell *::after { transition-duration: .01ms !important; }
+}

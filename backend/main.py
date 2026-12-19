@@ -16,6 +16,7 @@ from backend.weather_api.provider import OpenMeteoClient, WeatherProviderError
 from backend.weather_api.insights import historical_weather, map_samples, official_alerts
 from backend.weather_api.places import allow_post, create_pin, delete_pin, list_pins, nearby_place, rename_pin
 from backend.weather_api.imd import india_warnings
+from backend.weather_api.travel_routes import router as travel_router
 
 
 @asynccontextmanager
@@ -34,6 +35,7 @@ app = FastAPI(
 )
 
 FRONTEND_DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"
+app.include_router(travel_router)
 
 
 def get_weather_client(request: Request) -> OpenMeteoClient:

@@ -1,0 +1,37 @@
+{
+  "araku": {
+    "title": "Nature of Araku Valley 01.jpg",
+    "artist": "Tarunsamanta",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Nature_of_Araku_Valley_01.jpg"
+  },
+  "borra": {
+    "title": "Borra Cave.jpg",
+    "artist": "No machine-readable author provided. Robbygrine assumed (based on copyright claims).",
+    "license": "Public domain",
+    "license_url": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Borra_Cave.jpg"
+  },
+  "munnar": {
+    "title": "Munnar - Tea Plantations.jpg",
+    "artist": "Ingo Mehling",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Munnar_-_Tea_Plantations.jpg"
+  },
+  "palolem": {
+    "title": "Palolem Beach, South Goa.jpg",
+    "artist": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Palolem_Beach,_South_Goa.jpg"
+  },
+  "coringa": {
+    "title": "Backwaters in Coringa reserve, Kakinada.jpg",
+    "artist": "iMahesh",
+    "license": "CC BY-SA 4.0",
+    "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Backwaters_in_Coringa_reserve,_Kakinada.jpg"
+  }
+}
