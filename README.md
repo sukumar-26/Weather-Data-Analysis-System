@@ -18,19 +18,17 @@ Requires Python 3.10 or newer and an internet connection for location search and
 
 ```powershell
 py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-streamlit run app.py
-```
-
-If PowerShell blocks environment activation, run the installed Streamlit executable directly:
-
-```powershell
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Keep that PowerShell window open while using the app at `http://localhost:8501`. Press `Ctrl+C` in the window when you want to stop it. The app is configured to listen only on this computer.
+To run without activating the virtual environment, call Python from the environment directly:
+
+```powershell
+.\.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+Keep that PowerShell window open while using the app at `http://localhost:8502`. Press `Ctrl+C` in the window when you want to stop it. The app is configured to listen only on this computer. The previous default port (8501) was unavailable on this computer, so SkyCast uses 8502.
 
 On macOS/Linux, replace the setup commands with `python3 -m venv .venv` and `source .venv/bin/activate`.
 
