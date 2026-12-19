@@ -68,8 +68,9 @@ class OpenMeteoClient:
                 reason = payload.get("reason")
                 raise WeatherProviderError(str(reason or "The weather provider rejected this request."))
 
-            if use_cache:
-                self._cache[key] = (time.monotonic() + ttl_seconds, payload)
+            if len(self._cache) >= 512 and key not in self._cache:
+                self._cache.pop(next(iter(self._cache)))
+            self._cache[key] = (time.monotonic() + ttl_seconds, payload)
             return payload
 
     async def search_locations(self, query: str) -> list[dict[str, Any]]:

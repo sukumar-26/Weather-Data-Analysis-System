@@ -11,7 +11,19 @@ SkyCast is a responsive weather website with a React and TypeScript interface an
 - Brief server-side response caching, safe upstream error handling, and a manual refresh.
 - Open-Meteo forecasts and geocoding; attribution is shown in the website footer.
 
-## Run locally
+## Run on Windows
+
+From the project folder, run the launcher in PowerShell
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+The launcher installs the Python dependencies, installs the website packages when needed, builds the website, and opens it in your browser. It selects the next available port if 8000 is occupied. Keep the terminal open while using the site and press Ctrl+C to stop it. Python 3.10+ and Node.js 20.19+ or 22.12+ must be installed.
+
+Use `-NoBrowser` to skip opening the browser or `-Port 8080` to start searching at another port.
+
+## Run in development mode
 
 Requirements: Python 3.10 or newer and Node.js 20.19+ or 22.12+.
 
@@ -49,6 +61,8 @@ python -m pytest backend\tests
 ```
 
 The automated tests use mocked weather responses and do not require a live provider connection.
+
+To check the built website and live weather service together, run `python -m backend.tests.live_check` from the repository root after building the frontend. This check requires internet access.
 
 ## Data source and limitations
 

@@ -45,6 +45,27 @@ async def test_forecast_validates_timeline_and_caches_response():
 
 
 @pytest.mark.asyncio
+async def test_refresh_replaces_cached_forecast():
+    calls = 0
+
+    async def handler(request):
+        nonlocal calls
+        calls += 1
+        payload = forecast_payload()
+        payload["current"]["revision"] = calls
+        return httpx.Response(200, json=payload)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
+        provider = OpenMeteoClient(http)
+        await provider.get_forecast(51.5, -0.1)
+        refreshed = await provider.get_forecast(51.5, -0.1, refresh=True)
+        cached = await provider.get_forecast(51.5, -0.1)
+    assert refreshed["current"]["revision"] == 2
+    assert cached == refreshed
+    assert calls == 2
+
+
+@pytest.mark.asyncio
 async def test_incomplete_timeline_is_rejected():
     payload = forecast_payload()
     payload["hourly"]["temperature_2m"] = [10]

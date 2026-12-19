@@ -1,6 +1,7 @@
 from fastapi.testclient import TestClient
+import pytest
 
-from backend.main import app, get_weather_client
+from backend.main import FRONTEND_DIST, app, get_weather_client
 
 
 def test_health_route():
@@ -11,6 +12,8 @@ def test_health_route():
 
 
 def test_built_website_is_served_by_the_api():
+    if not (FRONTEND_DIST / "index.html").is_file():
+        pytest.skip("Build the frontend to check production page serving.")
     with TestClient(app) as client:
         response = client.get("/")
     assert response.status_code == 200

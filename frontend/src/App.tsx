@@ -208,9 +208,10 @@ export default function App() {
   }, [location.name]);
 
   const selectLocation = useCallback((place: Location) => {
+    if (place.latitude === location.latitude && place.longitude === location.longitude) return;
     setLocation(place);
     setForecast(null);
-  }, []);
+  }, [location.latitude, location.longitude]);
 
   const hours = useMemo(() => forecast ? getNextHours(forecast) : [], [forecast]);
   const week = useMemo(() => forecast ? getWeek(forecast) : [], [forecast]);
@@ -328,7 +329,7 @@ export default function App() {
 
               <div className="hero-rain-chip">
                 <span className="rain-chip-icon"><Droplets aria-hidden="true" size={16} /></span>
-                <span><small>RAIN, PAST HOUR</small><strong>{(current.precipitation ?? 0).toFixed(1)} <i>mm</i></strong></span>
+                <span><small>CURRENT PRECIPITATION</small><strong>{(current.precipitation ?? 0).toFixed(1)} <i>mm</i></strong></span>
                 <span className="rain-chip-divider" />
                 <span><small>NEXT 24 HOURS</small><strong>{Math.round(maximumRainChance)}<i>% chance</i></strong></span>
               </div>
