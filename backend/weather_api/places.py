@@ -22,9 +22,10 @@ _rate_lock = Lock()
 
 
 @lru_cache(maxsize=1)
-def load_places() -> list[tuple[str, str, float, float, str]]:
+def load_places() -> list[tuple[str, str, float, float, str, str, str]]:
     with gzip.open(INDEX, "rt", encoding="utf-8", newline="") as source:
-        return [(row["id"], row["name"], float(row["latitude"]), float(row["longitude"]), row["country_code"])
+        return [(row["id"], row["name"], float(row["latitude"]), float(row["longitude"]), row["country_code"],
+                 row.get("region", ""), row.get("district", ""))
                 for row in csv.DictReader(source)]
 
 
@@ -38,13 +39,14 @@ def nearby_place(latitude: float, longitude: float) -> dict | None:
     best = None
     best_distance = 25.0
     for place in load_places():
-        _, name, lat, lon, country = place
+        _, name, lat, lon, country, region, district = place
         if abs(lat - latitude) > 0.3:
             continue
         distance = distance_km(latitude, longitude, lat, lon)
         if distance < best_distance:
             best_distance = distance
-            best = {"name": name, "country_code": country, "distance_km": round(distance, 2)}
+            best = {"name": name, "country_code": country, "region": region or None,
+                    "district": district or None, "distance_km": round(distance, 2)}
     return best
 
 
@@ -86,9 +88,11 @@ def public_pin(row: sqlite3.Row) -> dict:
     return {key: row[key] for key in ("id", "name", "country_code", "latitude", "longitude", "created_at")}
 
 
-def list_pins() -> list[dict]:
+def list_pins(query: str = "") -> list[dict]:
     with connect() as connection:
-        return [public_pin(row) for row in connection.execute("SELECT * FROM pins ORDER BY created_at DESC LIMIT 200")]
+        return [public_pin(row) for row in connection.execute(
+            "SELECT * FROM pins WHERE instr(lower(name), lower(?)) > 0 ORDER BY created_at DESC, id DESC LIMIT 200", (query,)
+        )]
 
 
 def create_pin(name: str, country_code: str | None, latitude: float, longitude: float) -> dict:
@@ -113,3 +117,13 @@ def delete_pin(pin_id: str, token: str) -> bool:
             return False
         connection.execute("DELETE FROM pins WHERE id = ?", (pin_id,))
         return True
+
+
+def rename_pin(pin_id: str, token: str, name: str) -> dict | None:
+    digest = hashlib.sha256(token.encode()).hexdigest()
+    with connect() as connection:
+        row = connection.execute("SELECT token_hash FROM pins WHERE id = ?", (pin_id,)).fetchone()
+        if not row or not secrets.compare_digest(row["token_hash"], digest):
+            return None
+        connection.execute("UPDATE pins SET name = ? WHERE id = ?", (name, pin_id))
+        return public_pin(connection.execute("SELECT * FROM pins WHERE id = ?", (pin_id,)).fetchone())

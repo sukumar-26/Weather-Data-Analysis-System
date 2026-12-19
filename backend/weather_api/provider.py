@@ -35,6 +35,7 @@ class OpenMeteoClient:
         ttl_seconds: int,
         use_cache: bool = True,
         allow_list: bool = False,
+        extra_headers: dict[str, str] | None = None,
     ) -> Any:
         now = time.monotonic()
         cached = self._cache.get(key)
@@ -52,6 +53,8 @@ class OpenMeteoClient:
                 if url.startswith("https://api.weather.gov/"):
                     contact = os.environ.get("NWS_CONTACT", "")
                     headers = {"User-Agent": f"SkyCast/2.0 ({contact or 'weather dashboard'})", "Accept": "application/geo+json"}
+                if extra_headers:
+                    headers = {**headers, **extra_headers}
                 response = await self._client.get(url, params=params, headers=headers)
                 response.raise_for_status()
                 payload = response.json()
@@ -102,6 +105,7 @@ class OpenMeteoClient:
                     "id": result.get("id"),
                     "name": str(result["name"]),
                     "admin1": result.get("admin1"),
+                    "admin2": result.get("admin2"),
                     "country": result.get("country"),
                     "country_code": result.get("country_code"),
                     "latitude": float(result["latitude"]),

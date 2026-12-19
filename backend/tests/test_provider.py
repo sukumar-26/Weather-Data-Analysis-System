@@ -23,7 +23,7 @@ async def test_search_normalizes_geocoding_results():
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http:
         result = await OpenMeteoClient(http).search_locations(" London ")
-    assert result == [{"id": 1, "name": "London", "admin1": None, "country": "United Kingdom", "country_code": None, "latitude": 51.5, "longitude": -0.1, "timezone": None, "population": None}]
+    assert result == [{"id": 1, "name": "London", "admin1": None, "admin2": None, "country": "United Kingdom", "country_code": None, "latitude": 51.5, "longitude": -0.1, "timezone": None, "population": None}]
 
 
 @pytest.mark.asyncio

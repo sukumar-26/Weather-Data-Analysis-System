@@ -33,6 +33,7 @@ import { fetchForecast } from "./api/weather";
 import { LocationSearch } from "./components/LocationSearch";
 import { WeatherIcon } from "./components/WeatherIcon";
 import { ExploreWeather } from "./components/ExploreWeather";
+import { PlaceTools } from "./components/PlaceTools";
 import {
   cardinalDirection,
   convertTemperature,
@@ -64,8 +65,8 @@ const DEFAULT_LOCATION: Location = {
 
 function initialLocation(): Location {
   const saved = storageValue<Partial<Location> | null>("skycast.location", null);
-  return saved && typeof saved.name === "string" && typeof saved.latitude === "number" && typeof saved.longitude === "number"
-    ? { ...DEFAULT_LOCATION, ...saved }
+  return saved && typeof saved.name === "string" && typeof saved.latitude === "number" && typeof saved.longitude === "number" && Math.abs(saved.latitude) <= 90 && Math.abs(saved.longitude) <= 180
+    ? { ...saved, id: saved.id ?? null, name: saved.name, latitude: saved.latitude, longitude: saved.longitude }
     : DEFAULT_LOCATION;
 }
 
@@ -284,6 +285,8 @@ export default function App() {
             <span>{current ? `${dateLabel(current.time, "long")} · ${hourLabel(current.time)}` : "Local forecast"}</span>
           </div>
         </section>
+
+        <PlaceTools location={location} onSelect={selectLocation} />
 
         {error && (
           <div className="error-banner" role="alert">
@@ -521,7 +524,7 @@ export default function App() {
               </div>
             </section>
 
-            <ExploreWeather location={location} forecast={forecast} unit={temperatureUnit} onSelect={selectMapPoint} />
+            <ExploreWeather location={location} forecast={forecast} unit={temperatureUnit} windUnit={windUnit} onSelect={selectMapPoint} />
 
             <footer className="site-footer">
               <a aria-label="SkyCast home" className="footer-brand" href="/">

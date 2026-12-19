@@ -21,7 +21,15 @@ Choose **Explore** in the navigation. The map uses Leaflet and OpenStreetMap til
 
 Click the map or select its center to see the nearest indexed city, latitude and longitude with compass directions, and the bearing from the current forecast location. Drag the pin to adjust it. The city lookup uses a local, compact extract of [GeoNames](https://www.geonames.org/export/) city data under CC BY. It identifies the nearest indexed city within 25 km, so a pin may lie outside that city's boundaries. Enter a more precise name when appropriate.
 
-Choose **Share pin** to publish the displayed name and exact coordinates to the server. Other visitors to the same server can see shared names on the map and in the list. The browser that published a pin can remove it while it retains its removal token. Pins are stored in `var/pins.sqlite3` by default. Set `SKYCAST_PIN_DB` to use another writable path. Shared pins are anonymous and public, so avoid entering private information.
+Choose **Share pin** to publish the displayed name and exact coordinates to the server. Other visitors to the same server can see shared names on the map and in the list. Search shared places by name. The browser that published a pin can rename or remove it while it retains its editing token. Pins are stored in `var/pins.sqlite3` by default. Set `SKYCAST_PIN_DB` to use another writable path. Shared pins are anonymous and public, so avoid entering private information.
+
+Use **Save place** to keep a location in this browser, or **Use my location** to request device location permission. Saved places remain on the device. The **Compare cities** tool shows up to three forecasts side by side. Browser notifications are optional forecast reminders for the selected location. They require permission and an open page, and are separate from official warnings.
+
+## India district warnings
+
+The optional IMD integration uses the [official district warning API](https://api.imd.gov.in/public/api_reference.html). Obtain an API key from IMD and configure it on the server before starting SkyCast. In PowerShell, set `$env:IMD_API_KEY` to your key. The default header is `X-API-Key`. If IMD specifies a different header or prefix, set `$env:IMD_API_KEY_HEADER` and `$env:IMD_API_KEY_PREFIX` accordingly. For example, use `Authorization` and `Bearer` only if your issued credentials require them. Never commit the key. Docker deployments can pass these environment variables with `-e` or use their hosting provider's secret settings.
+
+Without a key, the Alerts tab links to IMD and explains the unavailable state. District matching is approximate when using a map pin. Select the correct district manually when needed. Live IMD access must be verified with your issued credentials.
 
 Forecast indicators use simple thresholds for heat, wind, rain, thunderstorms and UV. They are planning guidance. Official US alerts come from the National Weather Service and depend on its coverage and availability. The history view uses Open-Meteo's archive and ends five days before the current UTC date to allow for publication delays. Values are estimates from weather models.
 
@@ -107,7 +115,8 @@ Forecasts and location search are provided by [Open-Meteo](https://open-meteo.co
 
 - Forecast accuracy varies with location, terrain, weather model and forecast horizon.
 - Map markers show sampled model values. They do not provide continuous radar imagery.
-- Official alerts in SkyCast are available for US locations through the National Weather Service. Elsewhere the app shows forecast risk indicators and links to the local authority when available.
+- Official alerts are available for US locations through the National Weather Service and for Indian districts when IMD credentials are configured. Other locations show forecast risk indicators.
+- Browser reminders require an open page and permission. They use forecast thresholds and cannot replace emergency alerts.
 - Recommendations use fixed forecast thresholds and are general planning guidance.
 - Historical data comes from model estimates and ends five days before the current UTC date to allow for publication delays.
 - Live features require internet access. Public hosting and higher traffic require reviewing provider terms and tile usage limits.

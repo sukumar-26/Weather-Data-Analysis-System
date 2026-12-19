@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Check, LoaderCircle, MapPin, Search } from "lucide-react";
 import { searchLocations } from "../api/weather";
 import { placeLabel, readablePlaceName, type Location } from "../weather";
@@ -6,9 +6,11 @@ import { placeLabel, readablePlaceName, type Location } from "../weather";
 interface LocationSearchProps {
   location: Location;
   onSelect: (location: Location) => void;
+  shortcut?: boolean;
 }
 
-export function LocationSearch({ location, onSelect }: LocationSearchProps) {
+export function LocationSearch({ location, onSelect, shortcut = true }: LocationSearchProps) {
+  const id = useId();
   const [query, setQuery] = useState(readablePlaceName(location.name));
   const [results, setResults] = useState<Location[]>([]);
   const [busy, setBusy] = useState(false);
@@ -60,6 +62,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
   }, []);
 
   useEffect(() => {
+    if (!shortcut) return;
     function focusSearch(event: globalThis.KeyboardEvent) {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -69,7 +72,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
     }
     window.addEventListener("keydown", focusSearch);
     return () => window.removeEventListener("keydown", focusSearch);
-  }, []);
+  }, [shortcut]);
 
   function choose(place: Location) {
     onSelect(place);
@@ -97,10 +100,10 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
 
   return (
     <div className="location-search" ref={root}>
-      <label className="search-field" htmlFor="city-search">
+      <label className="search-field" htmlFor={id}>
         {busy ? <LoaderCircle aria-hidden="true" className="spin" size={19} /> : <Search aria-hidden="true" size={19} />}
         <input
-          id="city-search"
+          id={id}
           ref={searchInput}
           type="search"
           value={query}
@@ -109,8 +112,8 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={open && results.length > 0}
-          aria-controls="city-search-results"
-          aria-activedescendant={open && results[active] ? `city-option-${active}` : undefined}
+          aria-controls={`${id}-results`}
+          aria-activedescendant={open && results[active] ? `${id}-option-${active}` : undefined}
           onChange={(event) => {
             setQuery(event.target.value);
             setResults([]);
@@ -119,15 +122,15 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
           onFocus={() => results.length && setOpen(true)}
           onKeyDown={handleKeyDown}
         />
-        <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
+        {shortcut && <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>}
       </label>
 
       {open && query.trim().length >= 2 && readablePlaceName(query.trim()).toLocaleLowerCase() !== readablePlaceName(location.name).toLocaleLowerCase() && (
-        <div className="search-results" id="city-search-results" role="listbox" aria-label="Matching locations">
+        <div className="search-results" id={`${id}-results`} role="listbox" aria-label="Matching locations">
           {results.length > 0 ? results.map((place, index) => (
             <button
               className={`search-result ${index === active ? "search-result--active" : ""}`}
-              id={`city-option-${index}`}
+              id={`${id}-option-${index}`}
               type="button"
               role="option"
               aria-selected={index === active}

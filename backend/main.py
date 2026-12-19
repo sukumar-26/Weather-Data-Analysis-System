@@ -14,7 +14,8 @@ from pydantic import BaseModel, Field
 
 from backend.weather_api.provider import OpenMeteoClient, WeatherProviderError
 from backend.weather_api.insights import historical_weather, map_samples, official_alerts
-from backend.weather_api.places import allow_post, create_pin, delete_pin, list_pins, nearby_place
+from backend.weather_api.places import allow_post, create_pin, delete_pin, list_pins, nearby_place, rename_pin
+from backend.weather_api.imd import india_warnings
 
 
 @asynccontextmanager
@@ -101,6 +102,14 @@ async def weather_alerts(latitude: Latitude, longitude: Longitude, client: Weath
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
+@app.get("/api/india/warnings", tags=["explore"])
+async def india_district_warnings(client: WeatherClient):
+    try:
+        return await india_warnings(client)
+    except WeatherProviderError as exc:
+        raise HTTPException(status_code=502, detail="The IMD warning service is unavailable. Check the configured credentials and retry.") from exc
+
+
 class PinRequest(BaseModel):
     latitude: float = Field(ge=-90, le=90)
     longitude: float = Field(ge=-180, le=180)
@@ -113,8 +122,8 @@ def nearby(latitude: Latitude, longitude: Longitude):
 
 
 @app.get("/api/pins", tags=["pins"])
-def shared_pins():
-    return list_pins()
+def shared_pins(q: Annotated[str, Query(max_length=80)] = ""):
+    return list_pins(q.strip())
 
 
 @app.post("/api/pins", status_code=201, tags=["pins"])
@@ -138,6 +147,21 @@ def remove_shared_pin(pin_id: str, request: Request):
     if not token or not delete_pin(pin_id, token):
         raise HTTPException(status_code=404, detail="Pin not found or removal is not authorized.")
     return {"status": "removed"}
+
+
+class PinNameRequest(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+
+
+@app.patch("/api/pins/{pin_id}", tags=["pins"])
+def update_shared_pin(pin_id: str, pin: PinNameRequest, request: Request):
+    name = pin.name.strip()
+    if not name or any(ord(character) < 32 for character in name):
+        raise HTTPException(status_code=422, detail="Use a single line for the place name.")
+    result = rename_pin(pin_id, request.headers.get("X-Pin-Token", ""), name)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Pin not found or editing is not authorized.")
+    return result
 
 
 if (FRONTEND_DIST / "index.html").is_file():

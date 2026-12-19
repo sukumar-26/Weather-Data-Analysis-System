@@ -16,6 +16,7 @@ export interface Location {
   id: number | null;
   name: string;
   admin1?: string | null;
+  admin2?: string | null;
   country?: string | null;
   country_code?: string | null;
   latitude: number;

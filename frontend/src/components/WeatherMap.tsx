@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import { Crosshair, MapPin, Share2, X } from "lucide-react";
 import { fetchMap, type MapSample } from "../api/explore";
 import { fetchForecast } from "../api/weather";
-import { findNearbyPlace, getSharedPins, publishPin, removePin, type NearbyPlace, type SharedPin } from "../api/pins";
+import { findNearbyPlace, getSharedPins, publishPin, removePin, renamePin, type NearbyPlace, type SharedPin } from "../api/pins";
 import { bearingFrom, coordinateLabel } from "../coordinates";
 import { convertTemperature, describeWeather, readablePlaceName, storageValue, type CurrentWeather, type Location, type TemperatureUnit } from "../weather";
 
@@ -23,6 +23,10 @@ export function WeatherMap({ location, onSelect, unit }: { location: Location; o
   const [nearby, setNearby] = useState<NearbyPlace | null>(null);
   const [placeStatus, setPlaceStatus] = useState("");
   const [shared, setShared] = useState<SharedPin[]>([]);
+  const [query, setQuery] = useState("");
+  const [matches, setMatches] = useState<SharedPin[] | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
+  const [editName, setEditName] = useState("");
   const [shareStatus, setShareStatus] = useState("");
   const [sharing, setSharing] = useState(false);
   const [pinName, setPinName] = useState("");
@@ -68,6 +72,17 @@ export function WeatherMap({ location, onSelect, unit }: { location: Location; o
     const interval = window.setInterval(load, 30000);
     return () => { window.clearInterval(interval); controller.abort(); };
   }, []);
+
+  useEffect(() => {
+    if (!query.trim()) { setMatches(null); return; }
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      getSharedPins(controller.signal, query.trim()).then(setMatches).catch(() => {
+        if (!controller.signal.aborted) setShareStatus("Shared place search is unavailable.");
+      });
+    }, 300);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [query]);
 
   useEffect(() => {
     const group = sharedMarkers.current;
@@ -218,11 +233,23 @@ export function WeatherMap({ location, onSelect, unit }: { location: Location; o
       delete updated[item.id];
       saveTokens(updated);
       setShared((previous) => previous.filter((entry) => entry.id !== item.id));
+      setMatches((previous) => previous?.filter((entry) => entry.id !== item.id) ?? null);
       if (picked?.shared?.id === item.id) setPicked(null);
       setShareStatus("Shared pin removed.");
     } catch (error) {
       setShareStatus(error instanceof Error ? error.message : "Could not remove the pin.");
     }
+  }
+
+  async function saveName(item: SharedPin) {
+    if (!tokens[item.id] || !editName.trim()) return;
+    try {
+      const updated = await renamePin(item.id, tokens[item.id], editName);
+      setShared((previous) => previous.map((entry) => entry.id === item.id ? updated : entry));
+      setMatches((previous) => previous?.map((entry) => entry.id === item.id ? updated : entry) ?? null);
+      if (picked?.shared?.id === item.id) setPicked({ lat: updated.latitude, lon: updated.longitude, shared: updated });
+      setEditing(null); setShareStatus("Shared pin renamed.");
+    } catch (error) { setShareStatus(error instanceof Error ? error.message : "Could not rename this pin."); }
   }
 
   const displayName = picked?.shared?.name || pinName.trim() || nearby?.name || "Unnamed location";
@@ -264,6 +291,8 @@ export function WeatherMap({ location, onSelect, unit }: { location: Location; o
         <button className="explore-action" type="button" onClick={() => onSelect({
           id: null, name: displayName,
           latitude: picked.lat, longitude: picked.lon,
+          country_code: picked.shared?.country_code ?? nearby?.country_code,
+          admin1: nearby?.region, admin2: nearby?.district,
         })}>View full forecast</button>
         {!picked.shared && <>
           <label className="pin-name-label">Name for shared pin
@@ -280,13 +309,18 @@ export function WeatherMap({ location, onSelect, unit }: { location: Location; o
       <section className="shared-pins-list" aria-label="Shared places">
         <h3>Shared places</h3>
         <p>Named pins shared by visitors appear on the map and in this list.</p>
-        {shared.length === 0 ? <p>No shared pins yet.</p> : shared.slice(0, 20).map((item) => (
+        <label className="tool-field">Search shared places<input type="search" value={query} maxLength={80} onChange={(event) => setQuery(event.target.value)} placeholder="Search by name" /></label>
+        {(query.trim() ? matches : shared)?.length === 0 ? <p>No shared pins found.</p> : (query.trim() ? matches ?? [] : shared).slice(0, 20).map((item) => (
           <div className="shared-pin-row" key={item.id}>
             <button type="button" onClick={() => {
               map.current?.setView([item.latitude, item.longitude], 10);
               setPicked({ lat: item.latitude, lon: item.longitude, shared: item });
             }}><MapPin size={16} /><span><strong>{readablePlaceName(item.name)}</strong><small>{coordinateLabel(item.latitude, item.longitude)}</small></span></button>
-            {tokens[item.id] && <button className="remove-shared-pin" type="button" onClick={() => removeShared(item)}>Remove</button>}
+            {tokens[item.id] && (editing === item.id ? <div className="pin-edit">
+              <input aria-label="New pin name" value={editName} maxLength={80} onChange={(event) => setEditName(event.target.value)} />
+              <button type="button" onClick={() => saveName(item)}>Save</button><button type="button" onClick={() => setEditing(null)}>Cancel</button>
+            </div> : <><button className="remove-shared-pin" type="button" onClick={() => { setEditing(item.id); setEditName(item.name); }}>Rename</button>
+              <button className="remove-shared-pin" type="button" onClick={() => removeShared(item)}>Remove</button></>)}
           </div>
         ))}
       </section>

@@ -27,6 +27,12 @@ def test_shared_pin_lifecycle(monkeypatch, tmp_path):
         public = client.get("/api/pins").json()
         assert public[0]["id"] == pin["id"]
         assert "delete_token" not in public[0]
+        assert client.patch(f"/api/pins/{pin['id']}", json={"name": "New name"}, headers={"X-Pin-Token": "wrong"}).status_code == 404
+        updated = client.patch(f"/api/pins/{pin['id']}", json={"name": "New name"}, headers={"X-Pin-Token": pin["delete_token"]})
+        assert updated.status_code == 200
+        assert updated.json()["name"] == "New name"
+        assert client.get("/api/pins", params={"q": "new name"}).json()[0]["id"] == pin["id"]
+        assert client.get("/api/pins", params={"q": "missing"}).json() == []
         assert client.delete(f"/api/pins/{pin['id']}", headers={"X-Pin-Token": "wrong"}).status_code == 404
         assert client.delete(f"/api/pins/{pin['id']}", headers={"X-Pin-Token": pin["delete_token"]}).status_code == 200
         assert client.get("/api/pins").json() == []

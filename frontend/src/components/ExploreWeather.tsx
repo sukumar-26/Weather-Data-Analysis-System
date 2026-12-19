@@ -1,21 +1,25 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Activity, AlertTriangle, Compass, History as HistoryIcon, Lightbulb, Map as MapIcon, ShieldCheck } from "lucide-react";
+import { Activity, AlertTriangle, Columns3, Compass, History as HistoryIcon, Lightbulb, Map as MapIcon, ShieldCheck } from "lucide-react";
+import { IndiaWarnings } from "./IndiaWarnings";
+import { WeatherNotifications } from "./WeatherNotifications";
+import { CompareWeather } from "./CompareWeather";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchAlerts, fetchHistory, type History, type OfficialAlert } from "../api/explore";
 import { forecastInsights, recommendations } from "../insightRules";
-import { convertTemperature, dateLabel, readablePlaceName, type Forecast, type Location, type TemperatureUnit } from "../weather";
+import { convertTemperature, dateLabel, readablePlaceName, type Forecast, type Location, type TemperatureUnit, type WindUnit } from "../weather";
 
 const WeatherMap = lazy(() => import("./WeatherMap").then((module) => ({ default: module.WeatherMap })));
-type View = "map" | "alerts" | "tips" | "history";
+type View = "map" | "alerts" | "tips" | "history" | "compare";
 const views = [
   { id: "map", label: "Weather map", icon: MapIcon },
   { id: "alerts", label: "Alerts", icon: AlertTriangle },
   { id: "tips", label: "Smart tips", icon: Lightbulb },
   { id: "history", label: "Historical analysis", icon: HistoryIcon },
+  { id: "compare", label: "Compare cities", icon: Columns3 },
 ] as const;
 
-export function ExploreWeather({ location, forecast, unit, onSelect }: {
-  location: Location; forecast: Forecast; unit: TemperatureUnit; onSelect: (place: Location) => void;
+export function ExploreWeather({ location, forecast, unit, windUnit, onSelect }: {
+  location: Location; forecast: Forecast; unit: TemperatureUnit; windUnit: WindUnit; onSelect: (place: Location) => void;
 }) {
   const [view, setView] = useState<View>("map");
   const [days, setDays] = useState(30);
@@ -24,6 +28,7 @@ export function ExploreWeather({ location, forecast, unit, onSelect }: {
   const [status, setStatus] = useState("");
   const [retry, setRetry] = useState(0);
   const isUS = location.country_code?.toUpperCase() === "US";
+  const isIndia = location.country_code?.toUpperCase() === "IN";
 
   useEffect(() => {
     const controller = new AbortController();
@@ -78,9 +83,7 @@ export function ExploreWeather({ location, forecast, unit, onSelect }: {
               : <article className="insight-card"><ShieldCheck size={20} /><h4>No threshold indicators</h4><p>No selected forecast thresholds are currently exceeded. Local hazards may still exist.</p></article>}
           </div>
           <h3>Official alerts</h3>
-          {!isUS ? <p>Official alerts in SkyCast are available for US locations. {location.country_code?.toUpperCase() === "IN"
-            ? <>For India, check the <a className="authority-link" href="https://mausam.imd.gov.in/" target="_blank" rel="noreferrer">India Meteorological Department</a> for issued warnings.</>
-            : "Check your local weather authority for issued warnings."}</p>
+          {isIndia ? <IndiaWarnings location={location} /> : !isUS ? <p>Check your local weather authority for issued warnings.</p>
             : status ? <p role="status">{status} <button type="button" className="explore-action" onClick={() => setRetry((n) => n + 1)}>Retry</button></p>
             : alerts?.length ? alerts.map((alert) => <article className="insight-card caution" key={alert.id}>
               <h4>{alert.event} · {alert.severity}</h4><p>{alert.headline}</p>
@@ -88,6 +91,8 @@ export function ExploreWeather({ location, forecast, unit, onSelect }: {
             </article>) : <p>No active National Weather Service alerts were returned for this point.</p>}
           {isUS && <p className="source-note">Official alerts from <a href="https://www.weather.gov/" target="_blank" rel="noreferrer">National Weather Service</a>.</p>}
         </div>}
+        <div hidden={view !== "alerts"}><WeatherNotifications location={location} /></div>
+        {view === "compare" && <CompareWeather location={location} unit={unit} windUnit={windUnit} />}
         {view === "tips" && <div className="explore-content">
           <h3>Suggestions for today</h3><p>Practical suggestions based on the current forecast for {readablePlaceName(location.name)}.</p>
           <div className="insight-grid">{tips.map((tip) => <article className="insight-card" key={tip.title}><Lightbulb size={20} /><h4>{tip.title}</h4><p>{tip.detail}</p></article>)}</div>
