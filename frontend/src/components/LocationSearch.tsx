@@ -15,6 +15,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const root = useRef<HTMLDivElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const currentLabel = placeLabel(location);
 
   useEffect(() => {
@@ -58,6 +59,18 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
     return () => document.removeEventListener("pointerdown", onPointerDown);
   }, []);
 
+  useEffect(() => {
+    function focusSearch(event: globalThis.KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchInput.current?.focus();
+        searchInput.current?.select();
+      }
+    }
+    window.addEventListener("keydown", focusSearch);
+    return () => window.removeEventListener("keydown", focusSearch);
+  }, []);
+
   function choose(place: Location) {
     onSelect(place);
     setQuery(place.name);
@@ -88,6 +101,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
         {busy ? <LoaderCircle aria-hidden="true" className="spin" size={19} /> : <Search aria-hidden="true" size={19} />}
         <input
           id="city-search"
+          ref={searchInput}
           type="search"
           value={query}
           placeholder="Search any city…"
@@ -105,7 +119,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
           onFocus={() => results.length && setOpen(true)}
           onKeyDown={handleKeyDown}
         />
-        <kbd>⌘ K</kbd>
+        <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
       </label>
 
       {open && query.trim().length >= 2 && query.toLocaleLowerCase() !== location.name.toLocaleLowerCase() && (
