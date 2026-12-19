@@ -11,9 +11,18 @@ if not DATA.is_file():
 
 frame = pd.read_csv(DATA)
 frame["Date"] = pd.to_datetime(frame["Date"], errors="coerce")
-frame = frame.drop_duplicates()
+frame = frame.dropna(subset=["Date"]).drop_duplicates()
+today = pd.Timestamp.now().normalize()
+future_records = int((frame["Date"] > today).sum())
+frame = frame[frame["Date"] <= today]
 
-print(f"SkyCast weather data — {len(frame):,} records")
+if frame.empty:
+    print("No sample weather records dated today or earlier.")
+    raise SystemExit(0)
+
+print(f"SkyCast historical sample — {len(frame):,} records through today")
+if future_records:
+    print(f"Excluded {future_records:,} future-dated sample records from historical statistics.")
 print(f"Date range: {frame['Date'].min():%Y-%m-%d} to {frame['Date'].max():%Y-%m-%d}")
 print(f"Locations: {frame['Location'].nunique()}")
 print(f"Average temperature: {frame['Temperature'].mean():.1f} °C")

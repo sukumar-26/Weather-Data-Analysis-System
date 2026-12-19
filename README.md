@@ -1,47 +1,60 @@
-# SkyCast — Weather Intelligence Dashboard
+# SkyCast — Weather, where you are
 
-SkyCast is a responsive, interactive weather analytics application. Explore weather history by location, date range, and conditions, then inspect clear, interactive charts and export the filtered records.
+SkyCast is a location-aware weather app with real forecast data and a separate historical data explorer. Search for a city or postcode to see modeled current conditions, the next 24 hours, and a seven-day outlook in that location's local time.
 
-## What it does
+## Features
 
-- Filters observations by location, date, and weather condition.
-- Displays the latest observation, average temperature, humidity, rainfall, and wind speed.
-- Converts temperatures between Celsius and Fahrenheit.
-- Visualizes temperature, rainfall, humidity, and wind patterns with Plotly.
-- Previews and downloads filtered records as CSV.
-- Handles empty filters and malformed or missing datasets with helpful messages.
+- Search locations globally by city or postcode.
+- View forecast-provider current conditions, apparent temperature, humidity, precipitation, wind direction, and UV index.
+- Explore hourly temperatures and precipitation probabilities, then compare daily highs, lows, rainfall, sunrise, and sunset for seven days.
+- Switch between Celsius and Fahrenheit, and between kilometres per hour and miles per hour.
+- See clear labels and icons for standard World Meteorological Organization weather codes.
+- Browse a distinct historical analysis based on the project's included CSV and export filtered records.
+- Cache successful location searches for one day and forecasts for 15 minutes; provide readable error messages if the service is unavailable.
 
-## Run locally
+## Start on Windows
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer and an internet connection for location search and live forecast data.
 
-```bash
-python -m venv .venv
-# Windows PowerShell: .venv\Scripts\Activate.ps1
-# macOS/Linux: source .venv/bin/activate
+```powershell
+py -3 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Open the local address printed by Streamlit. The dashboard reads `data/weather.csv`. If that file is absent, it can also read `project DAE/weather.csv`. To use another dataset, replace `data/weather.csv` with a CSV containing these columns: `Date`, `Temperature`, `Humidity`, `WindSpeed`, `Precipitation`, `Weather`, and `Location`. Dates should be parseable, temperatures are initially interpreted as Celsius, wind speeds as km/h, rainfall as mm, and humidity as percent. `Pressure`, `UV_Index`, and `Visibility` are optional.
+If PowerShell blocks environment activation, run the installed Streamlit executable directly:
+
+```powershell
+.venv\Scripts\python.exe -m streamlit run app.py
+```
+
+On macOS/Linux, replace the setup commands with `python3 -m venv .venv` and `source .venv/bin/activate`.
+
+## Weather data and attribution
+
+Search and forecasts use the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and [Weather Forecast API](https://open-meteo.com/en/docs). The APIs need no key for their free non-commercial tier. Requests time out and return helpful errors; live data is cached briefly to keep repeat visits responsive. Open-Meteo weather data is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and requires attribution, shown in the app. Review [Open-Meteo's current usage terms](https://open-meteo.com/en/pricing) before commercial use.
+
+Forecast values are weather-model estimates, not a reading from a street-level sensor or an official warning service. The app presents the provider's returned observation time and location timezone; forecasts and availability can vary by place and model.
+
+## Historical analysis
+
+The separate historical view reads `data/weather.csv`; if unavailable, it checks the original `project DAE/weather.csv`. It automatically excludes future-dated rows, so sample values are never presented as observed history before their date. To supply another file, provide `Date`, `Temperature`, `Humidity`, `WindSpeed`, `Precipitation`, `Weather`, and `Location` columns. Dates must be parseable. Temperature values are treated as Celsius, wind as km/h, rainfall as mm, and humidity as percent. Other columns are displayed when present. The included CSV is sample project data; it is not represented as verified official observations or used to generate a live forecast.
 
 ## Project structure
 
 ```text
-app.py                 Streamlit application
-data/weather.csv       Sample weather dataset
-project DAE/            Original project scripts and source dataset
-requirements.txt       Application dependencies
+app.py                 Streamlit interface: live forecast and history
+weather_service.py     Validated geocoding and forecast API client
+data/weather.csv       Sample dataset for historical analysis
+requirements.txt       Python application dependencies
 ```
 
-## Built with
+## Tech stack
 
-Python · Streamlit · Pandas · Plotly
-
-## Dataset note
-
-The included CSV is sample project data. Verify its source and measurement methodology before describing its values as official or live weather observations. This application analyzes historical records; it does not provide a live forecast.
+Python · Streamlit · Pandas · Plotly · Open-Meteo
 
 ## Resume description
 
-> Built SkyCast, an interactive weather analytics dashboard with Streamlit, Pandas, and Plotly, enabling location and date filtering, Celsius/Fahrenheit conversion, multi metric trend visualization, resilient CSV validation, and one click data export.
+> Built SkyCast, a location-aware weather application with a cached, timeout-protected forecast API client, global place search, WMO condition decoding, and local-time hourly and seven-day views; developed a separate filterable historical analysis and CSV export workflow with Streamlit, Pandas, and Plotly.
