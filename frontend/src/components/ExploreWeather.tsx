@@ -3,7 +3,7 @@ import { Activity, AlertTriangle, Compass, History as HistoryIcon, Lightbulb, Ma
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fetchAlerts, fetchHistory, type History, type OfficialAlert } from "../api/explore";
 import { forecastInsights, recommendations } from "../insightRules";
-import { convertTemperature, dateLabel, type Forecast, type Location, type TemperatureUnit } from "../weather";
+import { convertTemperature, dateLabel, readablePlaceName, type Forecast, type Location, type TemperatureUnit } from "../weather";
 
 const WeatherMap = lazy(() => import("./WeatherMap").then((module) => ({ default: module.WeatherMap })));
 type View = "map" | "alerts" | "tips" | "history";
@@ -61,7 +61,7 @@ export function ExploreWeather({ location, forecast, unit, onSelect }: {
     <section className="explore-section" id="explore">
       <div className="section-heading">
         <div><div className="eyebrow">WEATHER TOOLS</div><h2>Explore weather</h2></div>
-        <span className="details-asof"><Compass size={15} /> {location.name}</span>
+        <span className="details-asof"><Compass size={15} /> {readablePlaceName(location.name)}</span>
       </div>
       <div className="explore-panel">
         <div className="explore-tabs" role="group" aria-label="Explore weather tools">
@@ -89,7 +89,7 @@ export function ExploreWeather({ location, forecast, unit, onSelect }: {
           {isUS && <p className="source-note">Official alerts from <a href="https://www.weather.gov/" target="_blank" rel="noreferrer">National Weather Service</a>.</p>}
         </div>}
         {view === "tips" && <div className="explore-content">
-          <h3>Suggestions for today</h3><p>Practical suggestions based on the current forecast for {location.name}.</p>
+          <h3>Suggestions for today</h3><p>Practical suggestions based on the current forecast for {readablePlaceName(location.name)}.</p>
           <div className="insight-grid">{tips.map((tip) => <article className="insight-card" key={tip.title}><Lightbulb size={20} /><h4>{tip.title}</h4><p>{tip.detail}</p></article>)}</div>
         </div>}
         {view === "history" && <div className="explore-content">

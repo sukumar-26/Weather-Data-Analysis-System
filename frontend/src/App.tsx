@@ -42,6 +42,7 @@ import {
   getNextHours,
   getWeek,
   hourLabel,
+  readablePlaceName,
   storageValue,
   type Forecast,
   type Location,
@@ -205,7 +206,7 @@ export default function App() {
   }, [windUnit]);
 
   useEffect(() => {
-    document.title = `${location.name} Weather — SkyCast`;
+    document.title = `${readablePlaceName(location.name)} Weather — SkyCast`;
   }, [location.name]);
 
   const selectLocation = useCallback((place: Location) => {
@@ -295,7 +296,7 @@ export default function App() {
 
         {!loading && forecast && current && condition && today && (
           <>
-            <section className={`weather-hero weather-hero--${condition.tone}${current.is_day ? "" : " weather-hero--night"}`} aria-label={`Current weather in ${location.name}`}>
+            <section className={`weather-hero weather-hero--${condition.tone}${current.is_day ? "" : " weather-hero--night"}`} aria-label={`Current weather in ${readablePlaceName(location.name)}`}>
               <div className="hero-decoration hero-decoration--large" />
               <div className="hero-decoration hero-decoration--small" />
               <div className="hero-orbit hero-orbit--one" />
@@ -303,8 +304,8 @@ export default function App() {
 
               <div className="hero-information">
                 <div className="hero-overline"><span className="live-indicator" /> CURRENTLY IN</div>
-                <h2 className="hero-city"><MapPin aria-hidden="true" size={23} /> {location.name}</h2>
-                <p className="hero-region">{[location.admin1, location.country].filter(Boolean).join(", ")}</p>
+                <h2 className="hero-city" title={location.name}><MapPin aria-hidden="true" size={23} /> {readablePlaceName(location.name)}</h2>
+                <p className="hero-region">{[location.admin1, location.country].filter((part): part is string => Boolean(part)).map(readablePlaceName).join(", ")}</p>
 
                 <div className="hero-temperature-line">
                   <strong className="hero-temperature">{temperature(current.temperature_2m, temperatureUnit)}</strong>

@@ -8,6 +8,7 @@ import {
   describeWeather,
   hourLabel,
   placeLabel,
+  readablePlaceName,
   type Forecast,
   getNextHours,
   getWeek,
@@ -40,6 +41,11 @@ function sampleForecast(): Forecast {
 }
 
 describe("weather presentation helpers", () => {
+  it("makes Latin place names easier to read while preserving other scripts", () => {
+    expect(readablePlaceName("Kākināda")).toBe("Kakinada");
+    expect(readablePlaceName("São Paulo")).toBe("Sao Paulo");
+    expect(readablePlaceName("కాకినాడ")).toBe("కాకినాడ");
+  });
   it("maps representative WMO codes to useful labels", () => {
     expect(describeWeather(0).name).toBe("Clear sky");
     expect(describeWeather(45).name).toBe("Fog");

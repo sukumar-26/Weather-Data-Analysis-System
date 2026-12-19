@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Check, LoaderCircle, MapPin, Search } from "lucide-react";
 import { searchLocations } from "../api/weather";
-import { placeLabel, type Location } from "../weather";
+import { placeLabel, readablePlaceName, type Location } from "../weather";
 
 interface LocationSearchProps {
   location: Location;
@@ -9,7 +9,7 @@ interface LocationSearchProps {
 }
 
 export function LocationSearch({ location, onSelect }: LocationSearchProps) {
-  const [query, setQuery] = useState(location.name);
+  const [query, setQuery] = useState(readablePlaceName(location.name));
   const [results, setResults] = useState<Location[]>([]);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
@@ -19,12 +19,12 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
   const currentLabel = placeLabel(location);
 
   useEffect(() => {
-    setQuery(location.name);
+    setQuery(readablePlaceName(location.name));
   }, [location.name]);
 
   useEffect(() => {
     const term = query.trim();
-    if (term.length < 2 || term.toLocaleLowerCase() === location.name.toLocaleLowerCase()) {
+    if (term.length < 2 || readablePlaceName(term).toLocaleLowerCase() === readablePlaceName(location.name).toLocaleLowerCase()) {
       setResults([]);
       setBusy(false);
       return;
@@ -73,7 +73,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
 
   function choose(place: Location) {
     onSelect(place);
-    setQuery(place.name);
+    setQuery(readablePlaceName(place.name));
     setOpen(false);
     setResults([]);
   }
@@ -122,7 +122,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
         <kbd>{/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘ K" : "Ctrl K"}</kbd>
       </label>
 
-      {open && query.trim().length >= 2 && query.toLocaleLowerCase() !== location.name.toLocaleLowerCase() && (
+      {open && query.trim().length >= 2 && readablePlaceName(query.trim()).toLocaleLowerCase() !== readablePlaceName(location.name).toLocaleLowerCase() && (
         <div className="search-results" id="city-search-results" role="listbox" aria-label="Matching locations">
           {results.length > 0 ? results.map((place, index) => (
             <button
@@ -136,7 +136,7 @@ export function LocationSearch({ location, onSelect }: LocationSearchProps) {
               onClick={() => choose(place)}
             >
               <span className="result-pin"><MapPin aria-hidden="true" size={16} /></span>
-              <span className="result-copy"><strong>{place.name}</strong><small>{[place.admin1, place.country].filter(Boolean).join(", ")}</small></span>
+              <span className="result-copy"><strong title={place.name}>{readablePlaceName(place.name)}</strong><small>{[place.admin1, place.country].filter((part): part is string => Boolean(part)).map(readablePlaceName).join(", ")}</small></span>
               {placeLabel(place) === currentLabel && <Check aria-hidden="true" className="result-check" size={17} />}
             </button>
           )) : (

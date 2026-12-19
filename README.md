@@ -95,6 +95,17 @@ With the site running, run `npm run check:explore` from `frontend` to check the 
 
 Forecasts and location search are provided by [Open-Meteo](https://open-meteo.com/). Weather data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution is included in the app. Forecasts are model estimates and may differ from local sensor readings. An internet connection is needed for live forecasts.
 
+## Current limitations
+
+- Forecast accuracy varies with location, terrain, weather model and forecast horizon.
+- Map markers show sampled model values. They do not provide continuous radar imagery.
+- Official alerts in SkyCast are available for US locations through the National Weather Service. Elsewhere the app shows forecast risk indicators and links to the local authority when available.
+- Recommendations use fixed forecast thresholds and are general planning guidance.
+- Historical data comes from model estimates and ends five days before the current UTC date to allow for publication delays.
+- Live features require internet access. Public hosting and higher traffic require reviewing provider terms and tile usage limits.
+
+City names are displayed without accent marks on Latin letters for readability. The original provider name is retained and shown on hover where supported. Other writing systems are preserved.
+
 ## Resume summary
 
 Built SkyCast, a full-stack, responsive weather application with React, TypeScript, FastAPI, and live Open-Meteo data. Implemented worldwide location search, timezone-aware forecast charts, unit conversion, API caching and error handling, accessibility, and responsive design.

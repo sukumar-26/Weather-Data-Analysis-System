@@ -94,8 +94,13 @@ export function cardinalDirection(degrees: number): string {
   return points[Math.round(((degrees % 360) + 360) % 360 / 45) % points.length];
 }
 
+// Remove accents from Latin letters for easier reading while keeping other scripts intact.
+export function readablePlaceName(name: string): string {
+  return name.normalize("NFD").replace(/(\p{Script=Latin})\p{M}+/gu, "$1").normalize("NFC");
+}
+
 export function placeLabel(place: Location): string {
-  return [place.name, place.admin1, place.country].filter(Boolean).join(", ");
+  return [place.name, place.admin1, place.country].filter((part): part is string => Boolean(part)).map(readablePlaceName).join(", ");
 }
 
 export function hourLabel(localDateTime: string): string {
