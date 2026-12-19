@@ -1,6 +1,6 @@
 import type { Forecast, Location } from "../weather";
 
-async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
+export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, { signal, headers: { Accept: "application/json" } });

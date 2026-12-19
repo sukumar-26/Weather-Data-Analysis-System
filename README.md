@@ -10,6 +10,29 @@ SkyCast is a responsive weather website with a React and TypeScript interface an
 - Responsive layouts for desktop, tablet, and mobile screens.
 - Brief server-side response caching, safe upstream error handling, and a manual refresh.
 - Open-Meteo forecasts and geocoding; attribution is shown in the website footer.
+- Explore a map of sampled temperature, precipitation and wind. Pan or zoom to refresh the samples, then select a point for its forecast.
+- View forecast risk indicators and suggestions for clothing, travel and outdoor plans.
+- Compare daily temperatures and total precipitation over 30 or 90 days using historical model data.
+- View official National Weather Service alerts for US cities. Elsewhere, the alerts panel provides forecast indicators and directs users to their local weather authority.
+
+## Explore tools
+
+Choose **Explore** in the navigation. The map uses Leaflet and OpenStreetMap tiles, with attribution on the map. Its markers show model values at individual points. The rain layer shows the provider's current precipitation interval in millimetres. The map loads tiles directly from OpenStreetMap.
+
+Forecast indicators use simple thresholds for heat, wind, rain, thunderstorms and UV. They are planning guidance. Official US alerts come from the National Weather Service and depend on its coverage and availability. The history view uses Open-Meteo's archive and ends five days before the current UTC date to allow for publication delays. Values are estimates from weather models.
+
+## Deploy with Docker
+
+Build and run the container from the repository root
+
+```powershell
+docker build -t skycast .
+docker run --rm -p 8000:8000 -e NWS_CONTACT="your-contact-email" skycast
+```
+
+Open <http://127.0.0.1:8000>. Hosting platforms can set the `PORT` environment variable. Set `NWS_CONTACT` to a real contact email for the National Weather Service request identifier. Configure HTTPS at your hosting provider.
+
+Before public deployment, review [Open-Meteo usage terms](https://open-meteo.com/en/terms), [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/), and [National Weather Service API guidance](https://www.weather.gov/documentation/services-web-api). Public tile servers have usage limits and no service guarantee. Choose a suitable tile provider for high traffic.
 
 ## Run on Windows
 
@@ -63,6 +86,10 @@ python -m pytest backend\tests
 The automated tests use mocked weather responses and do not require a live provider connection.
 
 To check the built website and live weather service together, run `python -m backend.tests.live_check` from the repository root after building the frontend. This check requires internet access.
+
+Run `python -m backend.tests.explore_check` to check the live map, history and US alert services.
+
+With the site running, run `npm run check:explore` from `frontend` to check the Explore controls in Microsoft Edge. Set `SKYCAST_BROWSER_PATH` to use another installed Chromium browser or `SKYCAST_URL` to check a different server address.
 
 ## Data source and limitations
 

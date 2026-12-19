@@ -32,6 +32,7 @@ import {
 import { fetchForecast } from "./api/weather";
 import { LocationSearch } from "./components/LocationSearch";
 import { WeatherIcon } from "./components/WeatherIcon";
+import { ExploreWeather } from "./components/ExploreWeather";
 import {
   cardinalDirection,
   convertTemperature,
@@ -213,6 +214,11 @@ export default function App() {
     setForecast(null);
   }, [location.latitude, location.longitude]);
 
+  const selectMapPoint = useCallback((place: Location) => {
+    selectLocation(place);
+    document.getElementById("today")?.scrollIntoView({ behavior: "smooth" });
+  }, [selectLocation]);
+
   const hours = useMemo(() => forecast ? getNextHours(forecast) : [], [forecast]);
   const week = useMemo(() => forecast ? getWeek(forecast) : [], [forecast]);
 
@@ -243,6 +249,7 @@ export default function App() {
           <a className="nav-link nav-link--active" href="#today">Today</a>
           <a className="nav-link" href="#hourly">Hourly</a>
           <a className="nav-link" href="#week">7-day</a>
+          <a className="nav-link" href="#explore">Explore</a>
         </nav>
 
         <div className="header-actions">
@@ -512,6 +519,8 @@ export default function App() {
                 </article>
               </div>
             </section>
+
+            <ExploreWeather location={location} forecast={forecast} unit={temperatureUnit} onSelect={selectMapPoint} />
 
             <footer className="site-footer">
               <a aria-label="SkyCast home" className="footer-brand" href="/">

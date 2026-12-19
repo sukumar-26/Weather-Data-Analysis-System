@@ -405,3 +405,35 @@ a { color: inherit; text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+.explore-section { margin-top: 40px; scroll-margin-top: 95px; }
+.explore-panel { margin-top: 15px; background: #fff; border: 1px solid #e2e9e2; border-radius: 22px; padding: 22px; box-shadow: 0 5px 22px #243d2910; }
+.explore-tabs, .explore-toolbar, .explore-switch, .map-footer, .history-heading { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.explore-tabs { border-bottom: 1px solid #e5ebe4; padding-bottom: 16px; margin-bottom: 18px; }
+.explore-tabs button, .explore-switch button, .explore-action { border: 1px solid #dce7df; border-radius: 12px; background: #f6f9f5; color: #37584b; padding: 9px 13px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.explore-tabs button { display: inline-flex; align-items: center; gap: 7px; }
+.explore-tabs button[aria-pressed="true"], .explore-switch button[aria-pressed="true"], .explore-action { color: white; background: #347d6d; border-color: #347d6d; }
+.explore-toolbar, .map-footer, .history-heading { justify-content: space-between; }
+.explore-toolbar > span, .map-footer, .source-note { color: #64746a; font-size: 12px; }
+.explore-switch { gap: 4px; }
+.explore-switch button { padding: 6px 10px; text-transform: capitalize; }
+.leaflet-weather-map { height: 420px; margin-top: 14px; border-radius: 16px; overflow: hidden; background: #e1eae2; z-index: 1; }
+.map-sample span { display: block; text-align: center; background: #347d6d; border: 2px solid white; color: white; border-radius: 20px; padding: 4px 2px; font: 700 11px/18px "DM Sans", sans-serif; box-shadow: 0 2px 8px #18372b50; white-space: nowrap; }
+.map-footer { margin-top: 12px; }
+.explore-content h3 { margin: 14px 0 5px; color: #233b31; font-size: 20px; }
+.explore-content > p, .explore-content .history-heading p, .insight-card p, .explore-map > p { color: #617168; font-size: 14px; line-height: 1.55; }
+.insight-grid, .history-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.insight-card { padding: 16px; border: 1px solid #e1e9e1; border-radius: 15px; background: #f6f9f5; color: #347d6d; margin-bottom: 8px; }
+.insight-card h4 { color: #273d32; margin: 7px 0 4px; font-size: 15px; }
+.insight-card p { margin: 0; }
+.insight-card strong { color: #294c3f; font-size: 20px; }
+.insight-card.caution { background: #fff7eb; border-color: #f1d7ae; color: #995e25; }
+.alert-description { white-space: pre-line; }
+.history-chart { height: 280px; }
+.source-note a, .authority-link { color: #347d6d; text-decoration: underline; }
+@media (max-width: 640px) {
+  .explore-panel { padding: 13px; border-radius: 16px; }
+  .explore-tabs button { font-size: 11px; padding: 7px 8px; }
+  .leaflet-weather-map { height: 320px; }
+  .insight-grid, .history-stats { grid-template-columns: 1fr; gap: 5px; }
+}

@@ -12,6 +12,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from backend.weather_api.provider import OpenMeteoClient, WeatherProviderError
+from backend.weather_api.insights import historical_weather, map_samples, official_alerts
 
 
 @asynccontextmanager
@@ -63,6 +64,37 @@ async def current_weather(
 ) -> dict:
     try:
         return await client.get_forecast(latitude, longitude, refresh=refresh)
+    except WeatherProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+Latitude = Annotated[float, Query(ge=-90, le=90)]
+Longitude = Annotated[float, Query(ge=-180, le=180)]
+WeatherClient = Annotated[OpenMeteoClient, Depends(get_weather_client)]
+
+
+@app.get("/api/map", tags=["explore"])
+async def weather_map(latitude: Latitude, longitude: Longitude, client: WeatherClient, span: Annotated[float, Query(ge=0.05, le=10)] = 1.0):
+    try:
+        return await map_samples(client, latitude, longitude, span)
+    except WeatherProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.get("/api/history", tags=["explore"])
+async def weather_history(latitude: Latitude, longitude: Longitude, client: WeatherClient, days: Annotated[int, Query()] = 30):
+    if days not in (30, 90):
+        raise HTTPException(status_code=422, detail="Choose 30 or 90 days.")
+    try:
+        return await historical_weather(client, latitude, longitude, days)
+    except WeatherProviderError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+@app.get("/api/alerts", tags=["explore"])
+async def weather_alerts(latitude: Latitude, longitude: Longitude, client: WeatherClient):
+    try:
+        return await official_alerts(client, latitude, longitude)
     except WeatherProviderError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 

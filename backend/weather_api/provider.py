@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import time
 from typing import Any
 
@@ -33,7 +34,8 @@ class OpenMeteoClient:
         params: dict[str, str | float | int],
         ttl_seconds: int,
         use_cache: bool = True,
-    ) -> dict[str, Any]:
+        allow_list: bool = False,
+    ) -> Any:
         now = time.monotonic()
         cached = self._cache.get(key)
         if use_cache and cached and cached[0] > now:
@@ -46,7 +48,11 @@ class OpenMeteoClient:
                 return cached[1]
 
             try:
-                response = await self._client.get(url, params=params, headers=HEADERS)
+                headers = HEADERS
+                if url.startswith("https://api.weather.gov/"):
+                    contact = os.environ.get("NWS_CONTACT", "")
+                    headers = {"User-Agent": f"SkyCast/2.0 ({contact or 'weather dashboard'})", "Accept": "application/geo+json"}
+                response = await self._client.get(url, params=params, headers=headers)
                 response.raise_for_status()
                 payload = response.json()
             except (httpx.TimeoutException, httpx.RequestError) as exc:
@@ -62,9 +68,9 @@ class OpenMeteoClient:
                     "The weather service returned an invalid response. Please retry in a moment."
                 ) from exc
 
-            if not isinstance(payload, dict):
+            if not isinstance(payload, dict) and not (allow_list and isinstance(payload, list)):
                 raise WeatherProviderError("The weather service returned an unexpected response.")
-            if payload.get("error"):
+            if isinstance(payload, dict) and payload.get("error"):
                 reason = payload.get("reason")
                 raise WeatherProviderError(str(reason or "The weather provider rejected this request."))
 
