@@ -216,3 +216,8 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local environments and exported/source artifacts
+backend/venv/
+project DAE/weather_data_analysis_system.zip
+project DAE/Weather data.html
