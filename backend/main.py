@@ -17,6 +17,7 @@ from backend.weather_api.insights import historical_weather, map_samples, offici
 from backend.weather_api.places import allow_post, create_pin, delete_pin, list_pins, nearby_place, rename_pin
 from backend.weather_api.imd import india_warnings
 from backend.weather_api.travel_routes import router as travel_router
+from backend.weather_api.travel_places import TravelPlaces
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ async def lifespan(application: FastAPI):
     timeout = httpx.Timeout(12.0, connect=4.0)
     async with httpx.AsyncClient(timeout=timeout) as client:
         application.state.open_meteo = OpenMeteoClient(client)
+        application.state.travel_places = TravelPlaces(client)
         yield
 
 

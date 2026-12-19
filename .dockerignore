@@ -13,3 +13,4 @@ var
 !backend/data
 !backend/data/places.csv.gz
 !backend/data/photo-credits.json
+!backend/data/nearby-seed.json

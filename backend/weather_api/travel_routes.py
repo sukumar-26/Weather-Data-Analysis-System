@@ -6,11 +6,12 @@ from datetime import date
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 
 from backend.weather_api import travel_store as store
 from backend.weather_api.destinations import BY_ID, DESTINATIONS
+from backend.weather_api.travel_places import PlaceServiceError
 
 router = APIRouter(prefix="/api", tags=["travel"])
 COOKIE = "skycast_session"
@@ -34,6 +35,36 @@ def check_origin(request: Request, response: Response):
 
 
 router.dependencies.append(Depends(check_origin))
+
+
+@router.get("/travel/nearby")
+async def nearby_travel_places(request: Request, latitude: float = Query(ge=-90, le=90),
+                               longitude: float = Query(ge=-180, le=180), radius: int = Query(default=25, ge=1, le=50),
+                               refresh: bool = False):
+    service = request.app.state.travel_places
+    saved = None if refresh else service.snapshot_nearby(latitude, longitude, radius)
+    if saved:
+        return {"places": saved, "source": "saved", "radius_km": radius}
+    try:
+        return {"places": await service.nearby(latitude, longitude, radius),
+                "source": "Wikipedia and Wikidata", "radius_km": radius}
+    except PlaceServiceError as exc:
+        saved = service.snapshot_nearby(latitude, longitude, radius, fallback=True)
+        if saved:
+            return {"places": saved, "source": "saved", "radius_km": radius}
+        raise HTTPException(502, str(exc)) from exc
+
+
+@router.get("/travel/search")
+async def search_travel_places(request: Request, q: str = Query(min_length=2, max_length=80)):
+    service = request.app.state.travel_places
+    saved = service.snapshot_search(q)
+    if saved:
+        return saved
+    try:
+        return await service.search(q)
+    except PlaceServiceError as exc:
+        raise HTTPException(502, str(exc)) from exc
 
 
 def current_user(request: Request):

@@ -10,7 +10,8 @@
     "test": "vitest run",
     "check:explore": "node scripts/check-explore.cjs",
     "check:travel": "node scripts/check-travel.cjs",
-    "check:site": "node scripts/check-site.cjs"
+    "check:site": "node scripts/check-site.cjs",
+    "check:nearby": "node scripts/check-nearby.cjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.2.7",

@@ -4,6 +4,8 @@ import { travelApi, travelScore, type Destination, type Trip, type User } from "
 import { AuthDialog } from "./AuthDialog";
 import { DestinationCard, DestinationDetails, PhotoCredit, useDestinationWeather } from "./Destinations";
 import { ProfileView, TripEditor, TripsView } from "./TripViews";
+import { NearbyExplorer } from "./NearbyExplorer";
+import type { MapPoint } from "./nearby";
 
 const WeatherDashboard = lazy(() => import("../App"));
 const TravelMap = lazy(() => import("./TravelMap").then((module) => ({ default: module.TravelMap })));
@@ -33,8 +35,9 @@ function Landing({ places, onExplore, onOpen }: { places: Destination[]; onExplo
   </main>;
 }
 
-function Dashboard({ places, user, favorites, onOpen, onFavorite }: {
+function Dashboard({ places, user, favorites, onOpen, onFavorite, onWeather }: {
   places: Destination[]; user: User; favorites: string[]; onOpen: (id: string) => void; onFavorite: (id: string) => void;
+  onWeather: (place: MapPoint) => void;
 }) {
   const weather = useDestinationWeather(places);
   const [category, setCategory] = useState("All");
@@ -51,6 +54,8 @@ function Dashboard({ places, user, favorites, onOpen, onFavorite }: {
       <h1>Explore destinations</h1><p>Welcome, {user.name}. Find your next place and check its weather.</p></div>
       <button className="travel-secondary" onClick={() => go("trips")}><CalendarDays size={17} /> My trips</button>
     </div>
+    <NearbyExplorer onWeather={onWeather} />
+    <div className="travel-section-head"><div><span className="travel-kicker">DESTINATION GUIDES</span><h2>Featured destinations</h2></div></div>
     <div className="travel-filters">
       <label className="travel-search"><Search size={18} /><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search destinations" aria-label="Search destinations" /></label>
       <div className="filter-chips">{categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
@@ -127,10 +132,11 @@ export function TravelApp() {
     try { await travelApi("/trips/" + trip.id, "DELETE"); setTrips((previous) => previous.filter((item) => item.id !== trip.id)); }
     catch (err) { setError(err instanceof Error ? err.message : "Could not delete trip."); }
   }
-  function openWeather(place?: Destination) {
+  function openWeather(place?: MapPoint) {
     if (place) {
-      try { localStorage.setItem("skycast.location", JSON.stringify({ id: null, name: place.name, admin1: place.state,
-        country: "India", country_code: "IN", latitude: place.latitude, longitude: place.longitude })); } catch { /* Storage may be disabled. */ }
+      try { localStorage.setItem("skycast.location", JSON.stringify({ id: null, name: place.name,
+        ...("state" in place ? { admin1: (place as Destination).state, country: "India", country_code: "IN" } : {}),
+        latitude: place.latitude, longitude: place.longitude })); } catch { /* Storage may be disabled. */ }
     }
     go("weather");
   }
@@ -160,7 +166,7 @@ export function TravelApp() {
     {error && <div className="travel-alert" role="alert">{error} <button onClick={() => { setError(""); setRetry((n) => n + 1); }}>Retry</button></div>}
     {!ready ? <main className="travel-main"><p role="status">Loading travel atlas…</p></main>
       : showLogin ? <main className="travel-main"><div className="travel-empty"><h1>Sign in to explore</h1><button className="travel-primary" onClick={() => { setPending(path); setAuth("login"); }}>Login</button></div></main>
-      : path === "travel" && user ? <Dashboard places={places} user={user} favorites={favorites} onOpen={(id) => go("destination/" + id)} onFavorite={favorite} />
+      : path === "travel" && user ? <Dashboard places={places} user={user} favorites={favorites} onOpen={(id) => go("destination/" + id)} onFavorite={favorite} onWeather={openWeather} />
       : path === "trips" && user ? <TripsView trips={trips} places={places} onNew={() => setEditor({})} onEdit={(trip) => setEditor({ trip })} onDelete={deleteTrip} />
       : path === "profile" && user ? <ProfileView user={user} onSave={setUser} />
       : destination && user ? <DestinationDetails place={destination} forecast={detailWeather[destination.id]} saved={favorites.includes(destination.id)}

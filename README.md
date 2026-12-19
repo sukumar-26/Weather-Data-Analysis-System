@@ -4,6 +4,9 @@ SkyCast is a responsive travel and weather website with a React and TypeScript i
 
 ## Travel atlas
 
+- Search for a city or landmark, or select a point on the interactive map to find nearby attractions. Choose a radius from 5 to 50 km, filter by type, and select a result for its guide and local weather.
+- Nearby discovery uses English Wikipedia search and Wikidata coordinates. Results are ranked by recent Wikipedia article views when available, then search relevance and distance. Article views indicate online interest and do not measure visitor numbers.
+- A dated, attributed snapshot of 110 places around eight Indian cities provides quick results and a limited fallback when the public services are unavailable. Use **Refresh live** to request current results. Refresh the snapshot with `python -m scripts.update_nearby_seed`.
 - Browse five curated Indian destinations with locally stored, credited Wikimedia Commons photos and tourism sources.
 - Filter by category, search by name or state, and explore the interactive map.
 - View live conditions and seven-day forecasts for each destination. The dashboard ranks places using current forecast thresholds and profile interests.
@@ -12,7 +15,9 @@ SkyCast is a responsive travel and weather website with a React and TypeScript i
 
 Accounts and trips are stored in `var/travel.sqlite3`. Set `SKYCAST_TRAVEL_DB` to change the path. Passwords are salted and hashed with PBKDF2, and sessions use HTTP-only cookies and server-side expiry. For HTTPS hosting set `SKYCAST_SECURE_COOKIES=1` and `SKYCAST_PUBLIC_ORIGIN` to the exact public origin, for example `https://your-domain.example`. Mount a persistent writable volume at `/app/var` in Docker. Use HTTPS for any public deployment.
 
-The catalog is curated and currently covers five places in India. Season suggestions are general guidance. Check local access, weather and official warnings before travel. Accounts do not yet include email verification or password recovery. SQLite and in-memory rate limits suit a single instance. A multi-instance deployment needs shared storage and coordinated rate limiting.
+The featured guide catalog covers five places in India. Nearby discovery depends on Wikipedia coverage, English descriptions and available coordinates, so some attractions are missing. Saved results cover a limited area and can become outdated. Check local access, weather and official warnings before travel. Favorites and trip plans currently support the featured guides. Accounts do not yet include email verification or password recovery. SQLite and in-memory rate limits suit a single instance. A multi-instance deployment needs shared storage and coordinated rate limiting.
+
+Place information comes from [Wikipedia](https://en.wikipedia.org/) and [Wikidata](https://www.wikidata.org/), with source links on each result. Wikipedia content is available under [CC BY-SA](https://en.wikipedia.org/wiki/Wikipedia:Copyrights) and Wikidata structured data under [CC0](https://www.wikidata.org/wiki/Wikidata:Licensing). Maps use OpenStreetMap tiles with attribution.
 
 Photo credits and licenses appear on each card and in the destination guide. The originals and licensing details are listed in `backend/data/photo-credits.json`. Run `python scripts/update_tourism_photos.py` to refresh the credited images from Wikimedia Commons.
 
@@ -124,6 +129,8 @@ Run `npm run check:travel` against an isolated server to check registration, fav
 For the full browser walkthrough, start a separate server with isolated `SKYCAST_TRAVEL_DB` and `SKYCAST_PIN_DB` paths. From `frontend`, set `SKYCAST_URL` to that server and `SKYCAST_CHECK_ISOLATED=1`, then run `npm run check:site`. It creates test accounts and a temporary shared pin, and uses simulated browser location and notification permissions. Live weather and US alerts require internet access.
 
 Set `SKYCAST_CHECK_SHARING=1` for the browser check to create and remove a test pin and verify it in a second browser session. Use an isolated test server and database for this check.
+
+Run `python -m backend.tests.nearby_check` to verify live attraction discovery. With the same isolated server settings, run `npm run check:nearby` from `frontend` to check location search, map selection, radius, weather navigation and mobile layout.
 
 ## Data source and limitations
 
