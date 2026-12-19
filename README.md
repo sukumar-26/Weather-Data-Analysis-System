@@ -30,6 +30,8 @@ If PowerShell blocks environment activation, run the installed Streamlit executa
 .venv\Scripts\python.exe -m streamlit run app.py
 ```
 
+Keep that PowerShell window open while using the app at `http://localhost:8501`. Press `Ctrl+C` in the window when you want to stop it. The app is configured to listen only on this computer.
+
 On macOS/Linux, replace the setup commands with `python3 -m venv .venv` and `source .venv/bin/activate`.
 
 ## Weather data and attribution
