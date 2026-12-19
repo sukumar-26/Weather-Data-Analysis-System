@@ -17,17 +17,23 @@ const route = () => {
 };
 const go = (path: string) => { window.location.hash = path; window.scrollTo({ top: 0, behavior: "auto" }); };
 
+function TravelHero({ hero, onExplore, dashboard = false }: { hero?: Destination; onExplore: () => void; dashboard?: boolean }) {
+  const Heading = dashboard ? "h2" : "h1";
+  return (
+    <section className="travel-hero" style={hero ? { backgroundImage: "linear-gradient(90deg, rgba(7,34,43,.85), rgba(9,41,48,.42) 54%, rgba(9,41,48,.12)), url('" + hero.image + "')" } : undefined}>
+      <div className="travel-hero-content"><span className="travel-kicker light"><Compass size={16} /> TRAVEL WITH THE WEATHER</span>
+        <Heading>Discover places.<br /><em>Follow the sky.</em></Heading>
+        <p>Explore beautiful destinations, check local forecasts, and plan your next journey in one place.</p>
+        <button className="travel-primary" onClick={onExplore}>{dashboard ? "Find places nearby" : "Explore tourism"} <ArrowRight size={18} /></button>
+      </div>
+      {hero && <div className="hero-credit"><span><MapPin size={15} /> {hero.name}, {hero.state}</span><PhotoCredit place={hero} /></div>}
+    </section>);
+}
+
 function Landing({ places, onExplore, onOpen }: { places: Destination[]; onExplore: () => void; onOpen: (id: string) => void }) {
   const hero = places.find((p) => p.id === "munnar");
   return <main className="travel-main landing">
-    <section className="travel-hero" style={hero ? { backgroundImage: "linear-gradient(90deg, rgba(7,34,43,.85), rgba(9,41,48,.42) 54%, rgba(9,41,48,.12)), url('" + hero.image + "')" } : undefined}>
-      <div className="travel-hero-content"><span className="travel-kicker light"><Compass size={16} /> TRAVEL WITH THE WEATHER</span>
-        <h1>Discover places.<br /><em>Follow the sky.</em></h1>
-        <p>Explore beautiful destinations, check local forecasts, and plan your next journey in one place.</p>
-        <button className="travel-primary" onClick={onExplore}>Explore tourism <ArrowRight size={18} /></button>
-      </div>
-      {hero && <div className="hero-credit"><span><MapPin size={15} /> {hero.name}, {hero.state}</span><PhotoCredit place={hero} /></div>}
-    </section>
+    <TravelHero hero={hero} onExplore={onExplore} />
     <div className="travel-section-head"><div><span className="travel-kicker">DESTINATION INSPIRATION</span><h2>Places to discover</h2></div>
       <button className="travel-text-button" onClick={onExplore}>Explore all <ArrowRight size={16} /></button></div>
     <div className="destination-grid">{places.filter((place) => place.id !== hero?.id).slice(0, 3).map((place) => <DestinationCard key={place.id} place={place} onOpen={() => onOpen(place.id)} />)}</div>
@@ -50,6 +56,11 @@ function Dashboard({ places, user, favorites, onOpen, onFavorite, onWeather }: {
   ).sort((a, b) => travelScore(weather[b.id], user.interests.includes(b.category)) - travelScore(weather[a.id], user.interests.includes(a.category))),
   [places, category, savedOnly, favorites, query, user.interests, weather]);
   return <main className="travel-main">
+    <TravelHero hero={places.find((place) => place.id === "munnar")} dashboard onExplore={() => {
+      const heading = document.getElementById("nearby-heading");
+      heading?.scrollIntoView({ behavior: "smooth", block: "start" });
+      heading?.focus({ preventScroll: true });
+    }} />
     <div className="travel-section-head dashboard-head"><div><span className="travel-kicker"><Compass size={16} /> YOUR TRAVEL DASHBOARD</span>
       <h1>Explore destinations</h1><p>Welcome, {user.name}. Find your next place and check its weather.</p></div>
       <button className="travel-secondary" onClick={() => go("trips")}><CalendarDays size={17} /> My trips</button>

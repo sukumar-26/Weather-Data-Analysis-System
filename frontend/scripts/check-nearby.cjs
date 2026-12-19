@@ -23,6 +23,10 @@ if (process.env.SKYCAST_CHECK_ISOLATED !== "1" || !process.env.SKYCAST_URL) {
     await dialog.getByLabel("Password").fill("long map check password");
     await dialog.getByRole("button", { name: "Create account" }).click();
     await page.getByRole("heading", { name: "Find places nearby" }).waitFor();
+    await page.getByRole("heading", { name: /Discover places.*Follow the sky/ }).waitFor();
+    await page.getByRole("button", { name: "Find places nearby" }).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), "nearby-heading");
+    console.log("PASS dashboard banner and map shortcut");
     await page.locator(".nearby-item-select").first().waitFor({ timeout: 30000 });
     assert.ok(await page.locator(".nearby-item-select").count() >= 3);
     if (process.env.SKYCAST_REVIEW_IMAGE) {

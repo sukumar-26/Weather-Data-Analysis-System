@@ -81,7 +81,7 @@ export function NearbyExplorer({ onWeather }: { onWeather: (place: MapPoint) => 
 
   return <section className="nearby-explorer" aria-labelledby="nearby-heading">
     <div className="nearby-heading"><div><span className="travel-kicker"><Compass size={16} /> INTERACTIVE EXPLORER</span>
-      <h2 id="nearby-heading">Find places nearby</h2>
+      <h2 id="nearby-heading" tabIndex={-1}>Find places nearby</h2>
       <p>Search a city or landmark, or select any point on the map to discover nearby attractions.</p></div></div>
     <form className="nearby-toolbar" onSubmit={submit}>
       <label className="travel-search"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)}
