@@ -420,6 +420,19 @@ a { color: inherit; text-decoration: none; }
 .leaflet-weather-map { height: 420px; margin-top: 14px; border-radius: 16px; overflow: hidden; background: #e1eae2; z-index: 1; }
 .map-sample span { display: block; text-align: center; background: #347d6d; border: 2px solid white; color: white; border-radius: 20px; padding: 4px 2px; font: 700 11px/18px "DM Sans", sans-serif; box-shadow: 0 2px 8px #18372b50; white-space: nowrap; }
 .map-footer { margin-top: 12px; }
+.map-instructions { display: flex; align-items: center; gap: 7px; margin: 12px 0 0; color: #52695d; font-size: 13px; }
+.map-instructions svg { flex: none; color: #a74b35; }
+.leaflet-weather-map.leaflet-container { cursor: crosshair; }
+.map-center-button { display: inline-flex; align-items: center; gap: 7px; }
+.selected-map-pin { filter: drop-shadow(0 3px 4px #35221466); }
+.pin-preview { margin-top: 14px; padding: 16px; border: 1px solid #dce8df; border-radius: 15px; background: #f5f9f4; }
+.pin-preview-heading, .pin-preview-weather { display: flex; align-items: center; gap: 10px; }
+.pin-preview-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; color: #a74b35; background: #f9e8df; }
+.pin-preview-heading strong, .pin-preview-heading small { display: block; }
+.pin-preview-heading small, .pin-preview-weather span { color: #617168; font-size: 13px; }
+.pin-clear { margin-left: auto; border: 0; background: transparent; color: #607268; cursor: pointer; padding: 6px; }
+.pin-preview-weather { margin: 14px 0; flex-wrap: wrap; }
+.pin-preview-weather strong { color: #28695a; font-size: 25px; }
 .explore-content h3 { margin: 14px 0 5px; color: #233b31; font-size: 20px; }
 .explore-content > p, .explore-content .history-heading p, .insight-card p, .explore-map > p { color: #617168; font-size: 14px; line-height: 1.55; }
 .insight-grid, .history-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }

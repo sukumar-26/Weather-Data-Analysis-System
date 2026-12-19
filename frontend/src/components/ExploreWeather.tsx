@@ -69,7 +69,7 @@ export function ExploreWeather({ location, forecast, unit, onSelect }: {
             <button type="button" key={id} aria-pressed={view === id} onClick={() => setView(id)}><Icon size={17} /> {label}</button>
           ))}
         </div>
-        {view === "map" && <Suspense fallback={<p role="status">Loading map…</p>}><WeatherMap location={location} onSelect={onSelect} /></Suspense>}
+        {view === "map" && <Suspense fallback={<p role="status">Loading map…</p>}><WeatherMap location={location} onSelect={onSelect} unit={unit} /></Suspense>}
         {view === "alerts" && <div className="explore-content">
           <h3>Forecast risk indicators</h3>
           <p>These indicators use forecast thresholds. Check your local weather authority for emergency guidance.</p>
