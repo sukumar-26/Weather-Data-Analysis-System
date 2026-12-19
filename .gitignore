@@ -152,6 +152,7 @@ activemq-data/
 .envrc
 .venv
 backend/venv/
+var/
 frontend/node_modules/
 frontend/dist/
 frontend/.vite/

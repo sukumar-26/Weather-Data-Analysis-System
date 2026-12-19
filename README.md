@@ -19,6 +19,10 @@ SkyCast is a responsive weather website with a React and TypeScript interface an
 
 Choose **Explore** in the navigation. The map uses Leaflet and OpenStreetMap tiles, with attribution on the map. Its markers show model values at individual points. The rain layer shows the provider's current precipitation interval in millimetres. The map loads tiles directly from OpenStreetMap.
 
+Click the map or select its center to see the nearest indexed city, latitude and longitude with compass directions, and the bearing from the current forecast location. Drag the pin to adjust it. The city lookup uses a local, compact extract of [GeoNames](https://www.geonames.org/export/) city data under CC BY. It identifies the nearest indexed city within 25 km, so a pin may lie outside that city's boundaries. Enter a more precise name when appropriate.
+
+Choose **Share pin** to publish the displayed name and exact coordinates to the server. Other visitors to the same server can see shared names on the map and in the list. The browser that published a pin can remove it while it retains its removal token. Pins are stored in `var/pins.sqlite3` by default. Set `SKYCAST_PIN_DB` to use another writable path. Shared pins are anonymous and public, so avoid entering private information.
+
 Forecast indicators use simple thresholds for heat, wind, rain, thunderstorms and UV. They are planning guidance. Official US alerts come from the National Weather Service and depend on its coverage and availability. The history view uses Open-Meteo's archive and ends five days before the current UTC date to allow for publication delays. Values are estimates from weather models.
 
 ## Deploy with Docker
@@ -31,6 +35,8 @@ docker run --rm -p 8000:8000 -e NWS_CONTACT="your-contact-email" skycast
 ```
 
 Open <http://127.0.0.1:8000>. Hosting platforms can set the `PORT` environment variable. Set `NWS_CONTACT` to a real contact email for the National Weather Service request identifier. Configure HTTPS at your hosting provider.
+
+Mount a persistent writable volume at `/app/var` to retain shared pins across container replacements. A single server instance can use SQLite. Multiple instances need a shared database and coordinated rate limiting.
 
 Before public deployment, review [Open-Meteo usage terms](https://open-meteo.com/en/terms), [OpenStreetMap tile usage policy](https://operations.osmfoundation.org/policies/tiles/), and [National Weather Service API guidance](https://www.weather.gov/documentation/services-web-api). Public tile servers have usage limits and no service guarantee. Choose a suitable tile provider for high traffic.
 
@@ -90,6 +96,8 @@ To check the built website and live weather service together, run `python -m bac
 Run `python -m backend.tests.explore_check` to check the live map, history and US alert services.
 
 With the site running, run `npm run check:explore` from `frontend` to check the Explore controls in Microsoft Edge. Set `SKYCAST_BROWSER_PATH` to use another installed Chromium browser or `SKYCAST_URL` to check a different server address.
+
+Set `SKYCAST_CHECK_SHARING=1` for the browser check to create and remove a test pin and verify it in a second browser session. Use an isolated test server and database for this check.
 
 ## Data source and limitations
 

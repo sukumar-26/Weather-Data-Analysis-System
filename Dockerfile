@@ -12,7 +12,7 @@ COPY backend/requirements.txt ./backend/requirements.txt
 RUN pip install --no-cache-dir -r backend/requirements.txt
 COPY backend/ ./backend/
 COPY --from=web /app/frontend/dist ./frontend/dist
-RUN useradd --create-home --uid 10001 skycast
+RUN useradd --create-home --uid 10001 skycast && mkdir -p /app/var && chown skycast:skycast /app/var
 USER skycast
 EXPOSE 8000
 CMD ["sh", "-c", "exec uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

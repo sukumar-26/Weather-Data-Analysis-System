@@ -9,3 +9,6 @@ frontend/dist
 *.zip
 project DAE
 data
+var
+!backend/data
+!backend/data/places.csv.gz

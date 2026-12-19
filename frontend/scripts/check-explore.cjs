@@ -26,6 +26,23 @@ const { chromium } = require("playwright-core");
     await page.locator(".leaflet-weather-map").click({ position: { x: 100, y: 100 } });
     await page.locator(".selected-map-pin").waitFor();
     await page.locator(".pin-preview-weather").waitFor({ timeout: 30000 });
+    await page.locator(".pin-preview-heading strong").waitFor();
+    await page.getByText(/Direction from|At Visakhapatnam/).waitFor();
+    if (process.env.SKYCAST_CHECK_SHARING === "1") {
+      const name = `SkyCast check ${Date.now()}`;
+      await page.getByLabel("Name for shared pin").fill(name);
+      await page.getByRole("button", { name: "Share pin" }).click();
+      await page.locator(".shared-pin-row").filter({ hasText: name }).waitFor();
+      try {
+        const visitor = await browser.newPage();
+        try {
+          await visitor.goto(process.env.SKYCAST_URL || "http://127.0.0.1:8000", { waitUntil: "domcontentloaded" });
+          await visitor.locator(".shared-pin-row").filter({ hasText: name }).waitFor({ timeout: 30000 });
+        } finally { await visitor.close(); }
+      } finally {
+        await page.locator(".shared-pin-row").filter({ hasText: name }).getByRole("button", { name: "Remove" }).click();
+      }
+    }
     await page.locator(".map-sample").first().waitFor({ timeout: 45000 });
     await page.getByRole("button", { name: "Smart tips" }).click();
     await page.getByRole("heading", { name: "What to wear" }).waitFor();

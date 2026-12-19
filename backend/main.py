@@ -10,9 +10,11 @@ import httpx
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
 
 from backend.weather_api.provider import OpenMeteoClient, WeatherProviderError
 from backend.weather_api.insights import historical_weather, map_samples, official_alerts
+from backend.weather_api.places import allow_post, create_pin, delete_pin, list_pins, nearby_place
 
 
 @asynccontextmanager
@@ -97,6 +99,45 @@ async def weather_alerts(latitude: Latitude, longitude: Longitude, client: Weath
         return await official_alerts(client, latitude, longitude)
     except WeatherProviderError as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+
+class PinRequest(BaseModel):
+    latitude: float = Field(ge=-90, le=90)
+    longitude: float = Field(ge=-180, le=180)
+    name: str | None = Field(default=None, min_length=1, max_length=80)
+
+
+@app.get("/api/places/nearby", tags=["pins"])
+def nearby(latitude: Latitude, longitude: Longitude):
+    return nearby_place(latitude, longitude)
+
+
+@app.get("/api/pins", tags=["pins"])
+def shared_pins():
+    return list_pins()
+
+
+@app.post("/api/pins", status_code=201, tags=["pins"])
+def share_pin(pin: PinRequest, request: Request):
+    client = request.client.host if request.client else "unknown"
+    if not allow_post(client):
+        raise HTTPException(status_code=429, detail="Too many pins. Please try again in a minute.")
+    place = nearby_place(pin.latitude, pin.longitude)
+    name = (pin.name or "").strip() or (place["name"] if place else "Unnamed location")
+    if any(ord(character) < 32 for character in name):
+        raise HTTPException(status_code=422, detail="Use a single line for the place name.")
+    try:
+        return create_pin(name, place["country_code"] if place else None, pin.latitude, pin.longitude)
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+@app.delete("/api/pins/{pin_id}", tags=["pins"])
+def remove_shared_pin(pin_id: str, request: Request):
+    token = request.headers.get("X-Pin-Token", "")
+    if not token or not delete_pin(pin_id, token):
+        raise HTTPException(status_code=404, detail="Pin not found or removal is not authorized.")
+    return {"status": "removed"}
 
 
 if (FRONTEND_DIST / "index.html").is_file():
