@@ -1,60 +1,59 @@
-# SkyCast — Weather, where you are
+# SkyCast Weather
 
-SkyCast is a location-aware weather app with real forecast data and a separate historical data explorer. Search for a city or postcode to see modeled current conditions, the next 24 hours, and a seven-day outlook in that location's local time.
+SkyCast is a responsive weather website with a React and TypeScript interface and a FastAPI service. Search for a city to see current conditions, the next 24 hours, a seven-day forecast, and useful details such as humidity, visibility, pressure, UV index, sunrise, and sunset.
 
 ## Features
 
-- Search locations globally by city or postcode.
-- View forecast-provider current conditions, apparent temperature, humidity, precipitation, wind direction, and UV index.
-- Explore hourly temperatures and precipitation probabilities, then compare daily highs, lows, rainfall, sunrise, and sunset for seven days.
-- Switch between Celsius and Fahrenheit, and between kilometres per hour and miles per hour.
-- See clear labels and icons for standard World Meteorological Organization weather codes.
-- Browse a distinct historical analysis based on the project's included CSV and export filtered records.
-- Cache successful location searches for one day and forecasts for 15 minutes; provide readable error messages if the service is unavailable.
+- Search worldwide places with keyboard-accessible results.
+- Current, hourly, and seven-day forecasts use each location's local timezone.
+- Switch between Celsius and Fahrenheit, and between km/h and mph.
+- Responsive layouts for desktop, tablet, and mobile screens.
+- Brief server-side response caching, safe upstream error handling, and a manual refresh.
+- Open-Meteo forecasts and geocoding; attribution is shown in the website footer.
 
-## Start on Windows
+## Run locally
 
-Requires Python 3.10 or newer and an internet connection for location search and live forecast data.
+Requirements: Python 3.10 or newer and Node.js 20.19+ or 22.12+.
+
+1. Install the API dependencies and start the service from the repository root:
+
+   ```powershell
+   py -m venv .venv
+   .\.venv\Scripts\Activate.ps1
+   python -m pip install -r backend\requirements.txt
+   python -m uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+   ```
+
+2. In a second terminal, install and start the website:
+
+   ```powershell
+   cd frontend
+   npm install
+   npm run dev
+   ```
+
+3. Open <http://127.0.0.1:5173>. The website forwards `/api` requests to the local service. API documentation is at <http://127.0.0.1:8000/docs>.
+
+To build the website for production, run `npm run build` in `frontend`. The FastAPI service will then serve the built files from `frontend/dist` as well as the API.
+
+## Checks
 
 ```powershell
-py -3 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r requirements.txt
-.venv\Scripts\python.exe -m streamlit run app.py
+# frontend, from frontend/
+npm test
+npm run build
+
+# backend, from the repository root after installing dev dependencies
+python -m pip install -r backend\dev-requirements.txt
+python -m pytest backend\tests
 ```
 
-To run without activating the virtual environment, call Python from the environment directly:
+The automated tests use mocked weather responses and do not require a live provider connection.
 
-```powershell
-.\.venv\Scripts\python.exe -m streamlit run app.py
-```
+## Data source and limitations
 
-Keep that PowerShell window open while using the app at `http://localhost:8502`. Press `Ctrl+C` in the window when you want to stop it. The app is configured to listen only on this computer. The previous default port (8501) was unavailable on this computer, so SkyCast uses 8502.
+Forecasts and location search are provided by [Open-Meteo](https://open-meteo.com/). Weather data is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); attribution is included in the app. Forecasts are model estimates and may differ from local sensor readings. An internet connection is needed for live forecasts.
 
-On macOS/Linux, replace the setup commands with `python3 -m venv .venv` and `source .venv/bin/activate`.
+## Resume summary
 
-## Weather data and attribution
-
-Search and forecasts use the [Open-Meteo Geocoding API](https://open-meteo.com/en/docs/geocoding-api) and [Weather Forecast API](https://open-meteo.com/en/docs). The APIs need no key for their free non-commercial tier. Requests time out and return helpful errors; live data is cached briefly to keep repeat visits responsive. Open-Meteo weather data is provided under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and requires attribution, shown in the app. Review [Open-Meteo's current usage terms](https://open-meteo.com/en/pricing) before commercial use.
-
-Forecast values are weather-model estimates, not a reading from a street-level sensor or an official warning service. The app presents the provider's returned observation time and location timezone; forecasts and availability can vary by place and model.
-
-## Historical analysis
-
-The separate historical view reads `data/weather.csv`; if unavailable, it checks the original `project DAE/weather.csv`. It automatically excludes future-dated rows, so sample values are never presented as observed history before their date. To supply another file, provide `Date`, `Temperature`, `Humidity`, `WindSpeed`, `Precipitation`, `Weather`, and `Location` columns. Dates must be parseable. Temperature values are treated as Celsius, wind as km/h, rainfall as mm, and humidity as percent. Other columns are displayed when present. The included CSV is sample project data; it is not represented as verified official observations or used to generate a live forecast.
-
-## Project structure
-
-```text
-app.py                 Streamlit interface: live forecast and history
-weather_service.py     Validated geocoding and forecast API client
-data/weather.csv       Sample dataset for historical analysis
-requirements.txt       Python application dependencies
-```
-
-## Tech stack
-
-Python · Streamlit · Pandas · Plotly · Open-Meteo
-
-## Resume description
-
-> Built SkyCast, a location-aware weather application with a cached, timeout-protected forecast API client, global place search, WMO condition decoding, and local-time hourly and seven-day views; developed a separate filterable historical analysis and CSV export workflow with Streamlit, Pandas, and Plotly.
+Built SkyCast, a full-stack, responsive weather application with React, TypeScript, FastAPI, and live Open-Meteo data. Implemented worldwide location search, timezone-aware forecast charts, unit conversion, API caching and error handling, accessibility, and responsive design.
