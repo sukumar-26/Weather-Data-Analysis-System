@@ -16,12 +16,15 @@ if (process.env.SKYCAST_CHECK_ISOLATED !== "1" || !process.env.SKYCAST_URL) {
   const base = process.env.SKYCAST_URL.replace(/\/$/, "");
   try {
     await page.goto(base, { waitUntil: "domcontentloaded" });
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Weather" }).waitFor();
+    await page.getByRole("navigation", { name: "Weather sections" }).waitFor();
     await page.getByRole("button", { name: "Sign up", exact: true }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("Your name").fill("Map Tester");
     await dialog.getByLabel("Email address").fill("map-check-" + Date.now() + "@example.com");
     await dialog.getByLabel("Password").fill("long map check password");
     await dialog.getByRole("button", { name: "Create account" }).click();
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Discover" }).click();
     await page.getByRole("heading", { name: "Find places nearby" }).waitFor();
     await page.getByRole("heading", { name: /Discover places.*Follow the sky/ }).waitFor();
     await page.getByRole("button", { name: "Find places nearby" }).click();
@@ -60,8 +63,8 @@ if (process.env.SKYCAST_CHECK_ISOLATED !== "1" || !process.env.SKYCAST_URL) {
     await page.locator(".nearby-item-select").first().waitFor({ timeout: 30000 });
     await page.locator(".nearby-item-select").first().click();
     await page.locator(".nearby-item-details").getByRole("button", { name: "Weather" }).click();
-    await page.getByRole("button", { name: "Back to travel" }).waitFor({ timeout: 30000 });
-    await page.getByRole("button", { name: "Back to travel" }).click();
+    await page.getByRole("navigation", { name: "Weather sections" }).waitFor({ timeout: 30000 });
+    await page.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Discover" }).click();
     await page.getByRole("heading", { name: "Find places nearby" }).waitFor();
     console.log("PASS attraction weather navigation");
 

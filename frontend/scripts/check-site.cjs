@@ -49,6 +49,8 @@ const password = "long site check password";
     });
     await check("Landing, images and login gate", async () => {
       await page.goto(base, { waitUntil: "domcontentloaded" });
+      await page.getByRole("navigation", { name: "Weather sections" }).waitFor();
+      await button("Discover").click();
       await page.getByRole("heading", { name: /Discover places/ }).waitFor();
       const images = page.locator(".destination-card img");
       assert.equal(await images.count(), 3);
@@ -62,7 +64,7 @@ const password = "long site check password";
       await dialog.waitFor({ state: "hidden" });
       await page.goto(base + "/#trips");
       await heading("Sign in to explore").waitFor();
-      await page.goto(base + "/#home");
+      await page.goto(base + "/#discover");
     });
     await check("Registration and session persistence", async () => {
       await button("Sign up").click();
@@ -76,12 +78,12 @@ const password = "long site check password";
       assert.equal((await (await context.request.get(base + "/api/auth/me")).json()).email, email);
     });
     await check("Search, categories, favorites and empty states", async () => {
-      await button("Beach").click();
+      await page.locator(".travel-filters").getByRole("button", { name: "Beach", exact: true }).click();
       await heading("Explore destinations").waitFor();
       assert.equal(await page.locator(".destination-card").count(), 1);
       await button("Save Palolem Beach").click();
       await button("Remove Palolem Beach").waitFor();
-      await button("All").click();
+      await page.locator(".travel-filters").getByRole("button", { name: "All", exact: true }).click();
       await button("Saved").click();
       assert.equal(await page.locator(".destination-card").count(), 1);
       await button("Saved").click();
@@ -227,7 +229,7 @@ const password = "long site check password";
         await page.setViewportSize({ width, height: 812 });
         assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, "Weather overflow at " + width);
       }
-      await button("← Back to travel").click();
+      await button("Discover").click();
       await heading("Explore destinations").waitFor();
       for (const width of [320, 375, 768]) {
         await page.setViewportSize({ width, height: 812 });
@@ -261,6 +263,8 @@ const password = "long site check password";
       await dialog.getByRole("alert").waitFor();
       await dialog.getByLabel("Password").fill(password);
       await dialog.getByRole("button", { name: "Sign in" }).click();
+      await page.getByRole("navigation", { name: "Weather sections" }).waitFor();
+      await button("Discover").click();
       await heading("Explore destinations").waitFor();
     });
     await check("Browser runtime errors", async () => assert.deepEqual(pageErrors, []));

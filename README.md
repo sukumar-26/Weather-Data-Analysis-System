@@ -1,6 +1,6 @@
 # SkyCast Travel Atlas & Weather
 
-SkyCast is a responsive travel and weather website with a React and TypeScript interface and a FastAPI service. The public landing page introduces the travel atlas. Sign in or create an account to explore destinations, save favorites and plan trips. The weather dashboard is also available without an account through **Weather**.
+SkyCast is a responsive weather and travel website with a React and TypeScript interface and a FastAPI service. The website opens on the weather dashboard. Discover tourism below the forecast or through **Discover** in the navigation. Sign in or create an account to save favorites and plan trips.
 
 ## Travel atlas
 

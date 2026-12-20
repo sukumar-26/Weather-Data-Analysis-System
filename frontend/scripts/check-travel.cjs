@@ -12,7 +12,7 @@ const { chromium } = require("playwright-core");
   const email = "travel-check-" + Date.now() + "@example.com";
   const password = "a long test password";
   try {
-    await page.goto(base, { waitUntil: "domcontentloaded" });
+    await page.goto(base + "/#discover", { waitUntil: "domcontentloaded" });
     await page.getByRole("heading", { name: /Discover places/ }).waitFor();
     await page.screenshot({ path: "../var/travel-landing-check.png", fullPage: true });
     await page.getByRole("button", { name: "Explore tourism" }).click();

@@ -12,19 +12,19 @@ const TravelMap = lazy(() => import("./TravelMap").then((module) => ({ default: 
 const EMPTY: Destination[] = [];
 const categories = ["All", "Hills", "Nature", "Beach", "Wildlife"];
 const route = () => {
-  const hash = window.location.hash.slice(1) || "home";
-  return ["today", "hourly", "week", "explore"].includes(hash) ? "weather" : hash;
+  const hash = window.location.hash.slice(1) || "weather";
+  return ["home", "today", "hourly", "week", "explore"].includes(hash) ? "weather" : hash;
 };
 const go = (path: string) => { window.location.hash = path; window.scrollTo({ top: 0, behavior: "auto" }); };
 
-function TravelHero({ hero, onExplore, dashboard = false }: { hero?: Destination; onExplore: () => void; dashboard?: boolean }) {
+function TravelHero({ hero, onExplore, dashboard = false, buttonLabel }: { hero?: Destination; onExplore: () => void; dashboard?: boolean; buttonLabel?: string }) {
   const Heading = dashboard ? "h2" : "h1";
   return (
     <section className="travel-hero" style={hero ? { backgroundImage: "linear-gradient(90deg, rgba(7,34,43,.85), rgba(9,41,48,.42) 54%, rgba(9,41,48,.12)), url('" + hero.image + "')" } : undefined}>
       <div className="travel-hero-content"><span className="travel-kicker light"><Compass size={16} /> TRAVEL WITH THE WEATHER</span>
         <Heading>Discover places.<br /><em>Follow the sky.</em></Heading>
         <p>Explore beautiful destinations, check local forecasts, and plan your next journey in one place.</p>
-        <button className="travel-primary" onClick={onExplore}>{dashboard ? "Find places nearby" : "Explore tourism"} <ArrowRight size={18} /></button>
+        <button className="travel-primary" onClick={onExplore}>{buttonLabel ?? (dashboard ? "Find places nearby" : "Explore tourism")} <ArrowRight size={18} /></button>
       </div>
       {hero && <div className="hero-credit"><span><MapPin size={15} /> {hero.name}, {hero.state}</span><PhotoCredit place={hero} /></div>}
     </section>);
@@ -109,7 +109,6 @@ export function TravelApp() {
       travelApi<User | null>("/auth/me", "GET", undefined, controller.signal),
     ]).then(([catalog, account]) => {
       setPlaces(catalog); setUser(account);
-      if (account && route() === "home") go("travel");
     }).catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load travel services."); })
       .finally(() => { if (!controller.signal.aborted) setReady(true); });
     return () => controller.abort();
@@ -131,7 +130,7 @@ export function TravelApp() {
     setUser(account); setAuth(null); setError(""); go(pending); setPending("travel");
   }
   async function logout() {
-    try { await travelApi("/auth/logout", "POST"); setUser(null); setEditor(null); go("home"); }
+    try { await travelApi("/auth/logout", "POST"); setUser(null); setEditor(null); go("weather"); }
     catch (err) { setError(err instanceof Error ? err.message : "Could not sign out."); }
   }
   async function favorite(id: string) {
@@ -153,29 +152,27 @@ export function TravelApp() {
   }
   const isProtected = path === "travel" || path === "trips" || path === "profile" || path.startsWith("destination/");
   const showLogin = isProtected && ready && !user;
-  if (path === "weather") return <div className="weather-wrapper">
-    <div className="weather-return"><button onClick={() => go(user ? "travel" : "home")}>← Back to travel</button></div>
-    <Suspense fallback={<p>Loading weather dashboard…</p>}><WeatherDashboard /></Suspense>
-  </div>;
-
   return <div className="travel-shell">
     <header className="travel-header">
-      <a className="travel-brand" href={user ? "#travel" : "#home"}><span><CloudSun size={24} /></span><div>SkyCast <small>TRAVEL ATLAS</small></div></a>
-      <nav aria-label="Travel navigation">
-        <button className={path === "home" || path === "travel" ? "active" : ""} onClick={() => user ? go("travel") : go("home")}>Discover</button>
+      <a className="travel-brand" href="#weather" onClick={() => window.scrollTo({ top: 0 })}><span><CloudSun size={24} /></span><div>SkyCast <small>WEATHER & TRAVEL</small></div></a>
+      <nav aria-label="Main navigation">
+        <button className={path === "weather" ? "active" : ""} onClick={() => go("weather")}>Weather</button>
+        <button className={path === "discover" || path === "travel" || path.startsWith("destination/") ? "active" : ""} onClick={() => go(user ? "travel" : "discover")}>Discover</button>
         {user && <button className={path === "trips" ? "active" : ""} onClick={() => go("trips")}>My trips</button>}
-        <button onClick={() => openWeather()}>Weather</button>
       </nav>
       <div className="travel-header-actions">{user ? <>
         <button className="travel-secondary" onClick={() => go("profile")}><UserRound size={16} /> {user.name}</button>
         <button className="travel-icon-button" onClick={logout} aria-label="Sign out"><LogOut size={18} /></button>
       </> : <>
-        <button className="travel-text-button" onClick={() => { setPending("travel"); setAuth("login"); }}><LogIn size={16} /> Login</button>
-        <button className="travel-primary" onClick={() => { setPending("travel"); setAuth("register"); }}>Sign up</button>
+        <button className="travel-text-button" onClick={() => { setPending(path === "weather" ? "weather" : "travel"); setAuth("login"); }}><LogIn size={16} /> Login</button>
+        <button className="travel-primary" onClick={() => { setPending(path === "weather" ? "weather" : "travel"); setAuth("register"); }}>Sign up</button>
       </>}</div>
     </header>
     {error && <div className="travel-alert" role="alert">{error} <button onClick={() => { setError(""); setRetry((n) => n + 1); }}>Retry</button></div>}
-    {!ready ? <main className="travel-main"><p role="status">Loading travel atlas…</p></main>
+    {path === "weather" ? <Suspense fallback={<p role="status">Loading weather dashboard…</p>}><WeatherDashboard discovery={
+        <TravelHero hero={places.find((place) => place.id === "munnar")} dashboard buttonLabel="Explore tourism" onExplore={() => go(user ? "travel" : "discover")} />
+      } /></Suspense>
+      : !ready ? <main className="travel-main"><p role="status">Loading travel atlas…</p></main>
       : showLogin ? <main className="travel-main"><div className="travel-empty"><h1>Sign in to explore</h1><button className="travel-primary" onClick={() => { setPending(path); setAuth("login"); }}>Login</button></div></main>
       : path === "travel" && user ? <Dashboard places={places} user={user} favorites={favorites} onOpen={(id) => go("destination/" + id)} onFavorite={favorite} onWeather={openWeather} />
       : path === "trips" && user ? <TripsView trips={trips} places={places} onNew={() => setEditor({})} onEdit={(trip) => setEditor({ trip })} onDelete={deleteTrip} />
@@ -186,6 +183,6 @@ export function TravelApp() {
     {auth && <AuthDialog key={auth} initial={auth} onClose={() => setAuth(null)} onAuthenticated={signedIn} />}
     {editor && <TripEditor places={places} initial={editor.trip} selected={editor.selected} onClose={() => setEditor(null)}
       onSaved={(trip) => { setTrips((previous) => [...previous.filter((item) => item.id !== trip.id), trip]); setEditor(null); go("trips"); }} />}
-    <footer className="travel-footer"><span>SkyCast Travel Atlas</span><span>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Destination photos credited on each card</span></footer>
+    {path !== "weather" && <footer className="travel-footer"><span>SkyCast Travel Atlas</span><span>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer">Open-Meteo</a> · Destination photos credited on each card</span></footer>}
   </div>;
 }

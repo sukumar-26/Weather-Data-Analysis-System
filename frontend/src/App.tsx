@@ -153,7 +153,7 @@ function LoadingDashboard() {
   );
 }
 
-export default function App() {
+export default function App({ discovery }: { discovery?: ReactNode }) {
   const [location, setLocation] = useState<Location>(initialLocation);
   const [temperatureUnit, setTemperatureUnit] = useState<TemperatureUnit>(() => initialUnit("skycast.temperature", "C", ["C", "F"]));
   const [windUnit, setWindUnit] = useState<WindUnit>(() => initialUnit("skycast.wind", "km/h", ["km/h", "mph"]));
@@ -238,16 +238,8 @@ export default function App() {
       <div aria-hidden="true" className="background-wash background-wash--one" />
       <div aria-hidden="true" className="background-wash background-wash--two" />
 
-      <header className="topbar">
-        <a aria-label="SkyCast home" className="brand" href="/">
-          <span className="brand-mark"><CloudSun aria-hidden="true" size={23} strokeWidth={1.8} /></span>
-          <span className="brand-word">sky<span>cast</span></span>
-        </a>
-
-        <div className="brand-separator" />
-        <p className="header-caption">A little closer to the sky</p>
-
-        <nav aria-label="Main" className="header-nav">
+      <div className="topbar weather-toolbar">
+        <nav aria-label="Weather sections" className="header-nav">
           <a className="nav-link nav-link--active" href="#today">Today</a>
           <a className="nav-link" href="#hourly">Hourly</a>
           <a className="nav-link" href="#week">7-day</a>
@@ -271,7 +263,7 @@ export default function App() {
             <RefreshCw aria-hidden="true" className={refreshing ? "spin" : ""} size={18} />
           </button>
         </div>
-      </header>
+      </div>
 
       <main className="page-main">
         <section className="page-heading" id="today">
@@ -526,16 +518,6 @@ export default function App() {
 
             <ExploreWeather location={location} forecast={forecast} unit={temperatureUnit} windUnit={windUnit} onSelect={selectMapPoint} />
 
-            <footer className="site-footer">
-              <a aria-label="SkyCast home" className="footer-brand" href="/">
-                <span className="brand-mark brand-mark--small"><CloudSun aria-hidden="true" size={19} /></span> sky<span>cast</span>
-              </a>
-              <p>Forecasts for curious minds and open windows.</p>
-              <a className="attribution-link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
-                Weather data by Open-Meteo <ArrowUpRightFromSquare aria-hidden="true" size={13} />
-              </a>
-            </footer>
-            <p className="license-note">Forecasts are weather-model estimates, not street-level sensor readings. Weather data licensed under CC BY 4.0.</p>
           </>
         )}
 
@@ -547,6 +529,17 @@ export default function App() {
             <button className="primary-button" onClick={refresh} type="button"><RefreshCw size={16} /> Try again</button>
           </section>
         )}
+        {discovery && <div className="weather-discovery">{discovery}</div>}
+        <footer className="site-footer">
+          <a aria-label="SkyCast home" className="footer-brand" href="/">
+            <span className="brand-mark brand-mark--small"><CloudSun aria-hidden="true" size={19} /></span> sky<span>cast</span>
+          </a>
+          <p>Forecasts for curious minds and open windows.</p>
+          <a className="attribution-link" href="https://open-meteo.com/" target="_blank" rel="noreferrer">
+            Weather data by Open-Meteo <ArrowUpRightFromSquare aria-hidden="true" size={13} />
+          </a>
+        </footer>
+        <p className="license-note">Forecasts are weather-model estimates, not street-level sensor readings. Weather data licensed under CC BY 4.0.</p>
       </main>
 
       <div className="build-note"><CloudSun aria-hidden="true" size={15} /> Made for a brighter forecast</div>
